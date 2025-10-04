@@ -71504,30 +71504,6 @@ INSERT INTO `country` (`iso_country`, `name`, `continent`, `wikipedia_link`, `ke
 ('ZW', 'Zimbabwe', 'AF', 'https://en.wikipedia.org/wiki/Zimbabwe', '\r'),
 ('ZZ', 'Unknown or unassigned country', 'AF', 'https://en.wikipedia.org/wiki/Unknown_or', '\r');
 
--- --------------------------------------------------------
-
---
--- Table structure for table `game`
---
-
-CREATE TABLE `game` (
-  `id` varchar(40) NOT NULL,
-  `co2_consumed` int(8) DEFAULT NULL,
-  `co2_budget` int(8) DEFAULT NULL,
-  `location` varchar(10) DEFAULT NULL,
-  `screen_name` varchar(40) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
---
--- Dumping data for table `game`
---
-
-INSERT INTO `game` (`id`, `co2_consumed`, `co2_budget`, `location`, `screen_name`) VALUES
-('1', 2000, 10000, 'EFHK', 'Heini'),
-('2', 3000, 10000, 'EGCC', 'Vesa'),
-('3', 8000, 10000, 'EGKK', 'Ilkka');
-
---
 -- Indexes for dumped tables
 --
 
@@ -71544,14 +71520,6 @@ ALTER TABLE `airport`
 ALTER TABLE `country`
   ADD PRIMARY KEY (`iso_country`);
 
---
--- Indexes for table `game`
---
-ALTER TABLE `game`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `location` (`location`);
-
---
 -- Constraints for dumped tables
 --
 
@@ -71561,11 +71529,6 @@ ALTER TABLE `game`
 ALTER TABLE `airport`
   ADD CONSTRAINT `airport_ibfk_1` FOREIGN KEY (`iso_country`) REFERENCES `country` (`iso_country`);
 
---
--- Constraints for table `game`
---
-ALTER TABLE `game`
-  ADD CONSTRAINT `game_ibfk_1` FOREIGN KEY (`location`) REFERENCES `airport` (`ident`);
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
