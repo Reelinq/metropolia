@@ -1,0 +1,192 @@
+body {
+    font-family: 'Poppins', sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: #f8f9fa;
+    color: #333;
+}
+
+header {
+    background: #6c5ce7;
+    color: #ffffff;
+    overflow: hidden;
+}
+
+.logo {
+    background: #5649c0;
+    padding: 0;
+    color: white;
+    float: left;
+    font-family: 'Playfair Display', serif;
+    margin: 0;
+    display: flex;
+    align-items: center;
+}
+
+.logo img {
+    height: 90px;
+    width: 90px;
+    vertical-align: middle;
+}
+
+nav {
+    float: right;
+    margin: 15px;
+}
+
+nav ul {
+    list-style: none;
+}
+
+nav ul li {
+    display: inline;
+    margin-right: 20px;
+}
+
+nav a {
+    color: #ffffff;
+    text-decoration: none;
+    padding: 5px;
+}
+
+nav a:hover {
+    text-decoration: underline;
+}
+
+main {
+    width: 1000px;
+    margin: 0 auto;
+}
+
+.intro-text {
+    text-align: center;
+    padding: 20px;
+    margin: 20px;
+    color: #444;
+    line-height: 1.5;
+}
+
+h1, h2, h3 {
+    font-family: 'Playfair Display', serif;
+    color: #444;
+}
+
+.products {
+    overflow: hidden;
+    margin: 20px 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+}
+
+.product-card {
+    width: 31%;
+    background: white;
+    padding: 10px;
+    box-shadow: 0 0 5px #ccc;
+    margin-bottom: 20px;
+    box-sizing: border-box;
+}
+
+.product-image {
+    width: 100%;
+    height: 200px;
+    background-color: #ddd;
+    margin-bottom: 15px;
+}
+
+.product-image img {
+    width: 100%;
+    height: 100%;
+}
+
+.product-title {
+    margin-bottom: 10px;
+    font-size: 18px;
+}
+
+.product-caption {
+    font-weight: bold;
+    color: #6c5ce7;
+    margin-bottom: 10px;
+}
+
+.product-description {
+    font-size: 14px;
+    line-height: 1.5;
+    color: #666;
+}
+
+.contact-container {
+    overflow: hidden;
+    background-color: #e9ecef;
+    width: 100%;
+}
+
+.contact-info {
+    width: 45%;
+    float: left;
+    padding: 20px;
+    line-height: 1.5;
+}
+
+.contact-info a {
+    color: #4834d4;
+    font-weight: bold;
+    text-decoration: underline;
+}
+
+.map-container {
+    width: 45%;
+    float: right;
+    height: 300px;
+    background-color: #ddd;
+    color: white;
+    text-align: center;
+    line-height: 300px;
+}
+
+.map-container iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+}
+
+.company-heading {
+    font-size: 32px;
+    text-align: center;
+    margin: 20px 0;
+    color: #444;
+}
+
+.banner-section {
+    background-color: #e9ecef;
+    padding: 20px 0;
+}
+
+footer {
+    background: #6c5ce7;
+    color: #ffffff;
+    text-align: center;
+    padding: 10px 0;
+    clear: both;
+    width: 100%;
+}
+
+.image-container {
+    width: 100%;
+    max-width: 800px;
+    height: 300px;
+    background-color: #ddd;
+    margin: 0 auto 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+.image-container img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
