@@ -1,0 +1,10 @@
+var a = parseInt(prompt('Enter first integer:'), 10);
+if (isNaN(a)) a = 0;
+var b = parseInt(prompt('Enter second integer:'), 10);
+if (isNaN(b)) b = 0;
+var c = parseInt(prompt('Enter third integer:'), 10);
+if (isNaN(c)) c = 0;
+var sum = a + b + c;
+var product = a * b * c;
+var average = sum / 3;
+document.getElementById('output').innerText = 'Sum: ' + sum + ' Product: ' + product + ' Average: ' + average;
