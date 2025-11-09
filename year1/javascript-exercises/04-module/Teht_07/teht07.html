@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Tehtävä 7</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    label,input{display:block;margin:.3rem 0}
+    #map { height: 60vh; margin-top: .5rem; border: 1px solid #ccc }
+    #route-output { margin-top: .5rem }
+  </style>
+</head>
+  <form>
+    <input id="address" type="text" placeholder="Street, city">
+    <input type="submit" value="Get route">
+  </form>
+  <div id="route-output"></div>
+  <div id="map"></div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="teht07.js" defer></script>
+</body>
+</html>
