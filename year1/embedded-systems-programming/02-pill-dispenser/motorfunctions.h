@@ -127,8 +127,8 @@ void dispense(uint amount, uint step) {
             run(step, steps_per_pill, false); 
             sleep_ms(300000) //30 second pause between pills as specified in the instructions
         }
+    }
 }
-    
     
     
 
