@@ -53,68 +53,29 @@ void motorpins_off(void) {
     gpio_put(MOTORPIN4, false);
 }
 
+const static uint8_t states[8][4] = {
+    {1, 0, 0, 0},
+    {1, 1, 0, 0},
+    {0, 1, 0, 0},
+    {0, 1, 1, 0},
+    {0, 0, 1, 0},
+    {0, 0, 1, 1},
+    {0, 0, 0, 1},
+    {1, 0, 0, 1}
+};
+
 
 uint run(uint step, uint steps, bool reverse) {
-    //state machines my beloved <3
     init_motorpins();
-    switch (step) {
-        case 1:
-            put_motorpins(true, false, false, false);
-            sleep_ms(5);
-            steps--;
-            if (reverse == false) step++;
-            else step = 8;
-            if (steps == 0) break;
-        case 2:
-            put_motorpins(true, true, false, false);
-            sleep_ms(5);
-            steps--;
-            if (reverse == false) step++;
-            else step--;
-            if (steps == 0) break;
-        case 3:
-            put_motorpins(false, true, false, false);
-            sleep_ms(5);
-            steps--;
-            if (reverse == false) step++;
-            else step--;
-            if (steps == 0) break;
-        case 4:
-            put_motorpins(false, true, true, false);
-            sleep_ms(5);
-            steps--;
-            if (reverse == false) step++;
-            else step--;
-            if (steps == 0) break;
-         case 5:
-            put_motorpins(false, false, true, false);
-            sleep_ms(5);
-            steps--;
-            if (reverse == false) step++;
-            else step--;
-            if (steps == 0) break;
-         case 6:
-            put_motorpins(false, false, true, true);
-            sleep_ms(5);
-            steps--;
-            if (reverse == false) step++;
-            else step--;
-            if (steps == 0) break;
-         case 7:
-            put_motorpins(false, false, false, true);
-            sleep_ms(5);
-            steps--;
-            if (reverse == false) step++;
-            else step--;
-            if (steps == 0) break;
-         case 8:
-            put_motorpins(true, false, false, true); 
-            sleep_ms(5);
-            steps--;
-            if (reverse == false) step = 1;
-            else step--;
-            if (steps == 0) break;
-        }
+    do {
+        put_motorpins(states[step][0],states[step][1], states[step][2], states[step][3]);
+        if (reverse == false) step++;
+        else step--;
+        if (step > 8) step = 1;
+        else if (step < 1) step = 8;
+        steps--;
+        sleep_ms(1);
+    } while (steps > 0);
     return step;
 }
 
