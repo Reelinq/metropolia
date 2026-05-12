@@ -5,6 +5,7 @@
 
 // Piezo sensor
 #define PIEZO_PIN 27
+#define QUEUELEN 10
 
 // Stepper motor controller
 #define MOTORPIN1 2
