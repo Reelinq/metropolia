@@ -3,13 +3,15 @@
 #include "hardware/gpio.h"
 #include <time.h>
 #include "pico/util/queue.h"
+#include "init.h"
 
-static queue_t events;
 
-static void gpio_callback(uint gpio, uint32_t event_mask);
+int run(int step, int steps, bool reverse);
 
-uint run(int step, int steps, bool reverse);
+int dispense_pill(uint amount, int step, int slot_steps, int steps_per_revolution); 
 
-void dispense(uint amount, int step);
+int calibrate_revolution(int *step);
 
-int calibrate(int step);
+int calibrate_position(int *step, int steps_per_revolution);
+
+int calibrate(int *step, int calib_rotations, int *slot_steps);

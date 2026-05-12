@@ -6,4 +6,6 @@
 #include "config.h"
 #include "motorfunctions.h"
 
+extern queue_t events;
+
 void init_everything(void);

@@ -1,10 +1,16 @@
 #include "init.h"
 
-static queue_t events;
+queue_t events;
 
 static void gpio_callback(uint gpio, uint32_t event_mask) {
-    int value = 1;
-    queue_try_add(&events, &value);
+    if (event_mask & GPIO_IRQ_EDGE_FALL) {
+        int value = 1;
+        queue_try_add(&events, &value);
+    }
+    else if (event_mask & GPIO_IRQ_EDGE_RISE) {
+        int value = 2;
+        queue_try_add(&events, &value);
+    }
 }
 
 static void init_opto(void) {
