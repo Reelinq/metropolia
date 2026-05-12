@@ -1,5 +1,12 @@
 #include "init.h"
 
+static queue_t events;
+
+static void gpio_callback(uint gpio, uint32_t event_mask) {
+    int value = 1;
+    queue_try_add(&events, &value);
+}
+
 static void init_opto(void) {
     gpio_init(OPTO_PIN);
     gpio_set_dir(OPTO_PIN, GPIO_IN);
@@ -33,7 +40,7 @@ static void init_switches(void) {
 		gpio_init(switchpinarr[i]);
 		gpio_set_dir(switchpinarr[i], GPIO_IN);
 		gpio_pull_up(switchpinarr[i]);
-    }
+	}
 }
 
 void init_everything(void) {
