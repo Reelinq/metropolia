@@ -63,8 +63,8 @@ int calibrate(int step) {
         run(step, 1, false);
         queue_try_remove(&events, &value);
         if (value != 1) {
-            (*step)++;
-            if (*step > 7) *step = 0;
+            (step)++;
+            if (step > 7) *step = 0;
         }
     } while (value != 1);
     value = 0;
