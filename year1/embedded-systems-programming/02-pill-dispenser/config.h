@@ -6,6 +6,8 @@
 // Piezo sensor
 #define PIEZO_PIN 27
 #define QUEUELEN 10
+// fall time of the item
+#define FALLTIME 90
 
 // Stepper motor controller
 #define MOTORPIN1 2
