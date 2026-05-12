@@ -27,8 +27,10 @@
 
 // LEDs
 #define PIN_LED0 20
-#define PIN_LED1 21
-#define PIN_LED2 22
+
+// Switches
+#define PIN_SW0 9
+#define PIN_SW1 8
 
 // Configurations
 #define SECONDS_BETWEEN_PILLS 30
