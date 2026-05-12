@@ -10,6 +10,6 @@ static void gpio_callback(uint gpio, uint32_t event_mask);
 
 uint run(int step, int steps, bool reverse);
 
-void dispense(uint amount, uint step);
+void dispense(uint amount, int step);
 
 int calibrate(int step);
