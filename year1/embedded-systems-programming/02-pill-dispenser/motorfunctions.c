@@ -1,12 +1,12 @@
-#include <stdio.h>
-#include "pico/stdlib.h"
-#include "hardware/gpio.h"
-#include "hardware/pwm.h"
-#include <time.h>
-#include "pico/util/queue.h"
-#include "config.h"
-#include <string.h>
+#pragma once
 
+#include "motorfunctions.h"
+
+#define OPTO_PIN 28
+#define MOTORPIN1 2
+#define MOTORPIN2 3
+#define MOTORPIN3 6
+#define MOTORPIN4 13
 #define MAX_STEPS 4096
 
 static queue_t events;
@@ -18,111 +18,65 @@ static void gpio_callback(uint gpio, uint32_t event_mask) {
 }
 
 
-void put_motorpins(bool a, bool b, bool c, bool d) {
-    gpio_put(MOTORPIN1, a);
-    gpio_put(MOTORPIN2, b);
-    gpio_put(MOTORPIN3, c);
-    gpio_put(MOTORPIN4, d);
-}
+static int slot = MAX_STEPS/8;
 
 
-void motorpins_off(void) {
-    gpio_put(MOTORPIN1, false);
-    gpio_put(MOTORPIN2, false);
-    gpio_put(MOTORPIN3, false);
-    gpio_put(MOTORPIN4, false);
-}
+const static uint8_t states[8][4] = {
+    {1, 0, 0, 0},
+    {1, 1, 0, 0},
+    {0, 1, 0, 0},
+    {0, 1, 1, 0},
+    {0, 0, 1, 0},
+    {0, 0, 1, 1},
+    {0, 0, 0, 1},
+    {1, 0, 0, 1}
+};
 
 
-uint run(uint step, uint steps, bool reverse) {
-    //state machines my beloved <3
+int run(int step, int steps, bool reverse) {
     init_motorpins();
-    switch (step) {
-        case 1:
-            put_motorpins(true, false, false, false);
-            sleep_ms(5);
-            steps--;
-            if (reverse == false) step++;
-            else step = 8;
-            if (steps == 0) break;
-        case 2:
-            put_motorpins(true, true, false, false);
-            sleep_ms(5);
-            steps--;
-            if (reverse == false) step++;
-            else step--;
-            if (steps == 0) break;
-        case 3:
-            put_motorpins(false, true, false, false);
-            sleep_ms(5);
-            steps--;
-            if (reverse == false) step++;
-            else step--;
-            if (steps == 0) break;
-        case 4:
-            put_motorpins(false, true, true, false);
-            sleep_ms(5);
-            steps--;
-            if (reverse == false) step++;
-            else step--;
-            if (steps == 0) break;
-         case 5:
-            put_motorpins(false, false, true, false);
-            sleep_ms(5);
-            steps--;
-            if (reverse == false) step++;
-            else step--;
-            if (steps == 0) break;
-         case 6:
-            put_motorpins(false, false, true, true);
-            sleep_ms(5);
-            steps--;
-            if (reverse == false) step++;
-            else step--;
-            if (steps == 0) break;
-         case 7:
-            put_motorpins(false, false, false, true);
-            sleep_ms(5);
-            steps--;
-            if (reverse == false) step++;
-            else step--;
-            if (steps == 0) break;
-         case 8:
-            put_motorpins(true, false, false, true);
-            sleep_ms(5);
-            steps--;
-            if (reverse == false) step = 1;
-            else step--;
-            if (steps == 0) break;
-        }
+    do {
+        put_motorpins(states[step][0],states[step][1], states[step][2], states[step][3]);
+        steps--;
+        if (reverse == false && steps > 0) step++;
+        else if (reverse == true && steps > 0) step--;
+        if (step > 7) step = 0;
+        else if (step < 0) step = 7; 
+        sleep_ms(1);
+    } while (steps > 0);
     return step;
 }
 
 
-void dispense(uint amount, uint step) {
-    uint steps_per_pill = MAX_STEPS/8;
+void dispense(uint amount, int step) {
     if (amount > 8 || amount < 0) printf("Error, amount has to be between 1 & 8\n");
     else {
-        for (uint i = 0; i<amount; i++) {
-            run(step, steps_per_pill, false);
+        for (uint i = 0; i<amount; i++) { 
+            run(step, slot, false); 
             sleep_ms(300000) //30 second pause between pills as specified in the instructions
         }
+    }
 }
-
-
-
-
-uint calibrate(void) {
-    printf("Running calibration\n");
-    init_opto();
-    uint value = 0;
-    uint step = 1;
+    
+int calibrate(int step) {  
     do {
         run(step, 1, false);
-        step++;
-        if (step > 8) step = 1;
         queue_try_remove(&events, &value);
+        if (value != 1) {
+            (*step)++;
+            if (*step > 7) *step = 0;
+        }
     } while (value != 1);
-    printf("Calibrated position at step %d\n", step);
-    return step;
-}
+    value = 0;
+    do {
+        run(step, 1, false);
+        queue_try_remove(&events, &value);
+        if (value != 2) {
+            (step)++;
+            if (step > 7) step = 0;
+        }
+    } while (value != 2);
+    run(step, slot/2, true); //lowkey a magic number but the previous method almost always leaves about half a slots worth of slop
+return step;
+
+
