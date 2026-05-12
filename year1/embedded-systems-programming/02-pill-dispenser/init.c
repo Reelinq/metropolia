@@ -22,9 +22,25 @@ static void init_motorpins(void) {
     }
 }
 
+static void init_leds(void) {
+	gpio_init(PIN_LED0);
+	gpio_set_dir(PIN_LED0, GPIO_OUT);
+}
+
+static void init_switches(void) {
+	uint switchpinarr[] = {PIN_SW0, PIN_SW1};
+	for (uint i=0; i<2; i++) {
+		gpio_init(switchpinarr[i]);
+		gpio_set_dir(switchpinarr[i], GPIO_IN);
+		gpio_pull_up(switchpinarr[i]);
+    }
+}
+
 void init_everything(void) {
     stdio_init_all();
     init_motorpins();
     init_opto();
     init_piezo();
+    init_leds();
+    init_switches();
 }
