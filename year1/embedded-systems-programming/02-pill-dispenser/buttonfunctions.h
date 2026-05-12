@@ -5,4 +5,9 @@
 #include "config.h"
 #include "ledfunctions.h"
 
-void wait_for_button(void);
+typedef enum {
+    LED_WAIT_BLINK,
+    LED_WAIT_ON
+} wait_led_mode;
+
+void wait_for_button(wait_led_mode mode, int sw_pin);
