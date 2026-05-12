@@ -1,8 +1,10 @@
 #include "motorfunctions.h"
+#define MAX_STEPS 4096
 
 static queue_t opto_events;
 
 void opto_gpio_callback(uint gpio, uint32_t event_mask) {
+
     if (event_mask & GPIO_IRQ_EDGE_FALL) {
         int value = 1;
         queue_try_add(&opto_events, &value);
@@ -11,6 +13,9 @@ void opto_gpio_callback(uint gpio, uint32_t event_mask) {
         queue_try_add(&opto_events, &value);
     }
 }
+
+
+
 
 const static uint8_t states[8][4] = {
     {1, 0, 0, 0},
@@ -43,6 +48,43 @@ int run(int step, int steps, bool reverse) {
     return step;
 }
 
+bool wait_for_rising_edge(int *step, int *steps) {
+    for (uint_16_t i = 0; i < MAX_STEPS; i++;) {
+        run(*step, 1, false);
+        (*step)++;
+        (*steps)++;
+        if (*step > 7) *step = 0;
+        if (gpio_get(OPTO_PIN)) return true;
+    }
+    return false;
+}
+
+bool wait_for_falling_edge_with_counter(int *step) {
+    if (!gpio_get(OPTO_PIN)) {
+            if (!wait_for_rising_edge(step, steps)) return false;
+        }
+    for (uint 16_t i = 0; i<MAX_STEPS; i++) {
+        run(*step, 1, false);
+        (*step)++;
+        if (*step > 7) *step = 0;
+        if (!gpio_get(OPTO_PIN)) return true;
+        }
+    return false;
+}
+
+bool wait_for_falling_edge(int *step) {
+    if (!gpio_get(OPTO_PIN)) {
+            if (!wait_for_rising_edge(step, steps)) return false;
+        }
+    for (uint 16_t i = 0; i<MAX_STEPS; i++) {
+        run(*step, 1, false);
+        (*step)++;
+        if (*step > 7) *step = 0;
+        if (!gpio_get(OPTO_PIN)) return true;
+        }
+    return false;
+}
+
 int dispense_pill(uint amount, int step, int slot_steps, int steps_per_revolution) {
     if (amount > 8 || amount < 0) printf("Error, amount has to be between 1 & 8\n");
     else {
@@ -52,57 +94,20 @@ int dispense_pill(uint amount, int step, int slot_steps, int steps_per_revolutio
 }
 
 int calibrate_revolution(int *step) {
-    queue_init(&opto_events, sizeof(int), 10);
+    init_everything();
     printf("Calibrating a revolution\n");
-    uint value = 0;
     int steps = 0;
-    do {
-        run(*step, 1, false);
-        queue_try_remove(&opto_events, &value);
-        steps++;
-        if (value != 1) {
-            (*step)++;
-            if (*step > 7) *step = 0;
-        }
-    } while (value != 1);
-    value = 0;
-    do {
-        run(*step, 1, false);
-        queue_try_remove(&opto_events, &value);
-        if (value != 1) {
-            (*step)++;
-            if (*step > 7) *step = 0;
-        }
-    } while (value != 1);
-    value = 0;
+    wait_for_falling_edge(step);
+    wait_for_falling_edge_with_counter(step, &steps);
     printf("Calibrated revolution at %d steps\n", steps);
     return steps;
 }
 
 int calibrate_position(int *step, int steps_per_revolution) {
     printf("Calibrating position\n");
-    int value = 0;
-    do {
-        run(*step, 1, false);
-        queue_try_remove(&opto_events, &value);
-        if (value != 1) {
-            (*step)++;
-            if (*step > 7) *step = 0;
-        }
-    } while (value != 1);
-    value = 0;
     int slot_steps = 0;
-    do {
-        *step = run(*step, 1, false);
-        queue_try_remove(&opto_events, &value);
-        if (value != 2) {
-            (*step)++;
-            if (*step > 7) *step = 0;
-            slot_steps++;
-            printf("slot=%d steps\n", slot_steps);
-        }
-    } while (value != 2);
-    value = 0;
+    wait_for_falling_edge(step);
+    wait_for_rising_edge(step, &slot_steps);
     printf("Positioning\n");
     *step = run(*step, slot_steps/2, true);
     return slot_steps*1.5; // I don't know how, but it just works
