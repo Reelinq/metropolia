@@ -29,3 +29,6 @@
 #define PIN_LED0 20
 #define PIN_LED1 21
 #define PIN_LED2 22
+
+// Configurations
+#define SECONDS_BETWEEN_PILLS 30
