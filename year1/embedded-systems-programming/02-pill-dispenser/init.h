@@ -5,7 +5,8 @@
 #include "pico/util/queue.h"
 #include "config.h"
 #include "motorfunctions.h"
+#include "piezofunctions.h"
 
-extern queue_t events;
+extern queue_t opto_events;
 
 void init_everything(void);

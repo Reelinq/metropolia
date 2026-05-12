@@ -1,31 +1,24 @@
 #include "init.h"
 
-queue_t events;
-
-static void gpio_callback(uint gpio, uint32_t event_mask) {
-    if (event_mask & GPIO_IRQ_EDGE_FALL) {
-        int value = 1;
-        queue_try_add(&events, &value);
-    }
-    else if (event_mask & GPIO_IRQ_EDGE_RISE) {
-        int value = 2;
-        queue_try_add(&events, &value);
-    }
-}
+// --- Opto sensor ---
 
 static void init_opto(void) {
     gpio_init(OPTO_PIN);
     gpio_set_dir(OPTO_PIN, GPIO_IN);
     gpio_pull_up(OPTO_PIN);
-    gpio_set_irq_enabled_with_callback(OPTO_PIN, GPIO_IRQ_EDGE_FALL, true, &gpio_callback);
-    queue_init(&events, sizeof(int), 10);
+    gpio_set_irq_enabled_with_callback(OPTO_PIN, GPIO_IRQ_EDGE_FALL, true, &opto_gpio_callback);
 }
 
-static void init_piezo(void) {
-    gpio_init(PIEZO_PIN);
-    gpio_set_dir(PIEZO_PIN, GPIO_IN);
-    gpio_pull_up(PIEZO_PIN);
+/// --- Piezo sensor ---
+
+static void init_piezo() {
+	gpio_init(PIEZO_PIN);
+	gpio_pull_up(PIEZO_PIN);
+	gpio_set_irq_enabled_with_callback(PIEZO_PIN, GPIO_IRQ_EDGE_FALL, true,  &piezo_gpio_callback);
+    piezo_init_queue();
 }
+
+// --- Motor pins, LEDs, and switches ---
 
 static void init_motorpins(void) {
     uint motorpinarr[] = {MOTORPIN1, MOTORPIN2, MOTORPIN3, MOTORPIN4};
@@ -48,6 +41,8 @@ static void init_switches(void) {
 		gpio_pull_up(switchpinarr[i]);
 	}
 }
+
+// --- Initialization ---
 
 void init_everything(void) {
     stdio_init_all();

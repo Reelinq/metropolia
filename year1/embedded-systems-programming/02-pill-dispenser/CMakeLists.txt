@@ -28,6 +28,7 @@ add_executable(${PROJECT_NAME}
     ledfunctions.c
     motorfunctions.c
     buttonfunctions.c
+    piezofunctions.c
 )
 
 # Create map/bin/hex/uf2 files

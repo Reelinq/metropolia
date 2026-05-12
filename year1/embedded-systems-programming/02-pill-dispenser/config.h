@@ -38,3 +38,4 @@
 // Configurations
 #define SECONDS_BETWEEN_PILLS 30
 #define LED_BLINK_INTERVAL_MS 500
+#define CALIB_ROTATIONS 3
