@@ -62,3 +62,21 @@ void update_eeprom_trigger_steps(trigger_steps_state *ts, uint16_t steps) {
         printf("Failed to save trigger steps!\n");
     }
 }
+
+device_state read_eeprom_device_state(device_state_state *ds) {
+    if (!eeprom_load_device_state(ds)) {
+        printf("Device state invalid or missing, defaulting to CALIBRATING\n");
+        update_eeprom_device_state(ds, CALIBRATING);
+        return CALIBRATING;
+    }
+
+    return (device_state)ds->value;
+}
+
+void update_eeprom_device_state(device_state_state *ds, device_state state) {
+    set_device_state_state(ds, state);
+
+    if (!eeprom_save_device_state(ds)) {
+        printf("Failed to save device state!\n");
+    }
+}

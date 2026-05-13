@@ -6,31 +6,8 @@
 #include <stddef.h>
 #include "hardware/i2c.h"
 #include "config.h"
-
-typedef struct {
-    uint8_t value;
-    uint8_t not_value;
-} eeprom_byte;
-
-typedef struct {
-    uint8_t value;
-    uint8_t not_value;
-} motor_active_state;
-
-typedef struct {
-    uint8_t value;
-    uint8_t not_value;
-} wheel_position_state;
-
-typedef struct {
-    uint16_t value;
-    uint16_t not_value;
-} slot_steps_state;
-
-typedef struct {
-    uint16_t value;
-    uint16_t not_value;
-} trigger_steps_state;
+#include "eepromfunctions.h"
+#include "types.h"
 
 void set_motor_active_state(motor_active_state *ms, bool active);
 bool eeprom_save_motor_active(const motor_active_state *ms);
@@ -47,3 +24,7 @@ bool eeprom_load_slot_steps(slot_steps_state *ss);
 void set_trigger_steps_state(trigger_steps_state *ts, uint16_t steps);
 bool eeprom_save_trigger_steps(const trigger_steps_state *ts);
 bool eeprom_load_trigger_steps(trigger_steps_state *ts);
+
+void set_device_state_state(device_state_state *ds, device_state state);
+bool eeprom_save_device_state(const device_state_state *ds);
+bool eeprom_load_device_state(device_state_state *ds);

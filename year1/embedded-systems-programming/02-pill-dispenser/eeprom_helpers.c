@@ -237,3 +237,46 @@ bool eeprom_load_trigger_steps(trigger_steps_state *ts) {
     printf("Read trigger_steps=%u from addr 0x%04X\n", ts->value, TRIGGER_STEPS_ADDR);
     return true;
 }
+
+// --- Higher level functions for device state ---
+
+static bool is_device_state_valid(const device_state_state *ds) {
+    return (ds->value <= DEVICE_STATES_AMOUNT - 1) &&
+           (ds->value == (uint8_t)~ds->not_value);
+}
+
+void set_device_state_state(device_state_state *ds, device_state state) {
+    ds->value = (uint8_t)state;
+    ds->not_value = ~ds->value;
+}
+
+bool eeprom_save_device_state(const device_state_state *ds) {
+    eeprom_byte eb = { ds->value, ds->not_value };
+
+    if (!save_eeprom_byte(DEVICE_STATE_ADDR, &eb)) {
+        return false;
+    }
+
+    printf("Saved device_state=%u at addr 0x%04X\n", ds->value, DEVICE_STATE_ADDR);
+    return true;
+}
+
+bool eeprom_load_device_state(device_state_state *ds) {
+    eeprom_byte eb;
+
+    if (!load_eeprom_byte(DEVICE_STATE_ADDR, &eb)) {
+        printf("Failed to load device_state from EEPROM!\n");
+        return false;
+    }
+
+    ds->value = eb.value;
+    ds->not_value = eb.not_value;
+
+    if (!is_device_state_valid(ds)) {
+        printf("EEPROM device_state out of range (%u)! Expected 0-%u\n", ds->value, DEVICE_STATES_AMOUNT - 1);
+        return false;
+    }
+
+    printf("Read device_state=%u from addr 0x%04X\n", ds->value, DEVICE_STATE_ADDR);
+    return true;
+}
