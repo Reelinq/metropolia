@@ -160,7 +160,8 @@ bool eeprom_load_wheel_position(wheel_position_state *ws) {
 // --- Higher level functions for slot steps ---
 
 static bool is_slot_steps_valid(const slot_steps_state *ss) {
-    return (ss->value == EXPECTED_SLOT_STEPS) &&
+    return (ss->value >= MIN_SLOT_STEPS) &&
+           (ss->value <= MAX_SLOT_STEPS) &&
            (ss->value == (uint16_t)~ss->not_value);
 }
 
@@ -183,7 +184,12 @@ bool eeprom_load_slot_steps(slot_steps_state *ss) {
         return false;
     }
     if (!is_slot_steps_valid(ss)) {
-        printf("EEPROM slot_steps out of range (%u)!\n", ss->value);
+        printf(
+            "EEPROM slot_steps out of range (%u)! Expected %u-%u\n",
+            ss->value,
+            MIN_SLOT_STEPS,
+            MAX_SLOT_STEPS
+        );
         return false;
     }
     printf("Read slot_steps=%u from addr 0x%04X\n", ss->value, SLOT_STEPS_ADDR);
@@ -193,8 +199,8 @@ bool eeprom_load_slot_steps(slot_steps_state *ss) {
 // --- Higher level functions for trigger steps ---
 
 static bool is_trigger_steps_valid(const trigger_steps_state *ts) {
-    return (ts->value > 0) &&
-           (ts->value <= EXPECTED_SLOT_STEPS) &&
+    return (ts->value >= MIN_TRIGGER_STEPS) &&
+           (ts->value <= MAX_TRIGGER_STEPS_VALID) &&
            (ts->value == (uint16_t)~ts->not_value);
 }
 
@@ -219,7 +225,12 @@ bool eeprom_load_trigger_steps(trigger_steps_state *ts) {
     }
 
     if (!is_trigger_steps_valid(ts)) {
-        printf("EEPROM trigger_steps out of range (%u)!\n", ts->value);
+        printf(
+            "EEPROM trigger_steps out of range (%u)! Expected %u-%u\n",
+            ts->value,
+            MIN_TRIGGER_STEPS,
+            MAX_TRIGGER_STEPS_VALID
+        );
         return false;
     }
 
