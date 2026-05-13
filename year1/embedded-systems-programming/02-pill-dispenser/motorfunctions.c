@@ -284,7 +284,7 @@ bool recalibrate(wheel_position_state *ws, slot_steps_state *ss, trigger_steps_s
 
     if (!align_opto_fork(&step, ts->value, true)) {
         printf("Recalibration alignment failed\n");
-        return false;git switch -c advanced --track origin/advanced
+        return false;
     }
 
     // Move to the last known position based on EEPROM values
