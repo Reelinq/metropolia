@@ -1,8 +1,8 @@
-
+#include "lorafunctions.h"
 
 static uart_inst_t *uart;
 
-bool receive_msg(char *msg_in) {
+static bool receive_msg(char *msg_in) {
 	int i = 0;
 	char ch = ' ';
 	if (uart_is_readable_within_us(uart, LONGCH)) {
@@ -18,12 +18,12 @@ bool receive_msg(char *msg_in) {
 	return false;
 }
 
-bool send_and_receive(char *msg_out, char *msg_in) {
+static bool send_and_receive(char *msg_out, char *msg_in) {
 	uart_puts(uart, msg_out);
 	return receive_msg(msg_in);
 }
 
-void id_parcer(char *message) {
+static void id_parcer(char *message) {
 	char *token = strtok(message, " ");
 	token = strtok(NULL, " ");
 	token = strtok(NULL, " ");
@@ -41,14 +41,14 @@ void id_parcer(char *message) {
 	strlwr(message);
 }
 
-bool check_lora_ok() {
+static bool check_lora_ok() {
 	char message[STRLEN];
 	send_and_receive("+AT\r\n", message);
 	printf("%s\n", message);
 	return (strcmp(message, "+AT: OK") == 0) ? true : false;
 }
 
-void combine_msg(char *str1, char *str2) {
+static void combine_msg(char *str1, char *str2) {
 	if (strlen(str1) + strlen(str2) < STRLEN - 3) {
 		strcat(str1, str2);
 		strcat(str1, "\r\n");
@@ -65,11 +65,12 @@ bool lora_send_message(char *msg_out, bool calibrated) {
 	return false;
 }
 
+//simple version of lora_send_message
 bool lora_msg(char *msg_out) {
 	return lora_send_message(msg_out, true);
 }
 
-bool lora_init_msgs() {
+static bool lora_init_msgs() {
 	printf("Reached lora_init_msg\n");
 	if (!check_lora_ok()) {return false;}
 	char message[STRLEN];
