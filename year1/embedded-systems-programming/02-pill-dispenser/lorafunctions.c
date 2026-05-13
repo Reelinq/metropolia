@@ -70,6 +70,12 @@ bool lora_msg(char *msg_out) {
 	return lora_send_message(msg_out, true);
 }
 
+static void str_to_upper(char *string) {
+    for (int i = 0; i < strlen(string);i++) {
+        string[i] = toupper(string[i]);
+    }
+}
+
 bool lora_init_msgs(void) {
 	uart = uart1;
 	gpio_set_function(RX, GPIO_FUNC_UART);
