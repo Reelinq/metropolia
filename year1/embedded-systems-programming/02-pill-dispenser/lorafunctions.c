@@ -41,7 +41,7 @@ static void id_parcer(char *message) {
 	strlwr(message);
 }
 
-static bool check_lora_ok() {
+static bool check_lora_ok(void) {
 	char message[STRLEN];
 	send_and_receive("+AT\r\n", message);
 	printf("%s\n", message);
@@ -55,7 +55,7 @@ static void combine_msg(char *str1, char *str2) {
 	}
 }
 
-bool lora_send_message(char *msg_out, bool calibrated) {
+static bool lora_send_message(char *msg_out, bool calibrated) {
 	if (calibrated && check_lora_ok()) {
 		char message[STRLEN] = "AT+MSG=";
 		combine_msg(message, msg_out);
@@ -70,7 +70,12 @@ bool lora_msg(char *msg_out) {
 	return lora_send_message(msg_out, true);
 }
 
-static bool lora_init_msgs() {
+bool lora_init_msgs(void) {
+	uart = uart1;
+	gpio_set_function(RX, GPIO_FUNC_UART);
+	gpio_set_function(TX, GPIO_FUNC_UART);
+	uart_init(uart, DATARATE);		
+
 	printf("Reached lora_init_msg\n");
 	if (!check_lora_ok()) {return false;}
 	char message[STRLEN];
@@ -86,27 +91,22 @@ static bool lora_init_msgs() {
 	printf("%s\n", message);
 	send_and_receive("AT+DR=5\r\n", message);
 	printf("%s\n", message);
+	int i = 0;
+	int j = 0;
 	do {
 		send_and_receive("AT+JOIN\r\n", message);
+		j = 0;
 		do {
 			receive_msg(message);
 			printf("%s\n", message);
 			sleep_ms(10);
-		} while (strstr(message, "Done") == NULL);
-	} while (strstr(message, "failed") != NULL);
-	printf("Lora connected!\n");
-	return true;
-}
-
-bool lora_init() {
-	uart = uart1;
-	gpio_set_function(RX, GPIO_FUNC_UART);
-	gpio_set_function(TX, GPIO_FUNC_UART);
-	uart_init(uart, DATARATE);
-
-	printf("reachec lora_init\n");
-	if (!lora_init_msgs()) {
-		return false;	
+			j++;
+		} while (strstr(message, "Done") == NULL && j < 20);
+		i++;
+	} while (strstr(message, "failed") != NULL && i < 5);
+	if (i >= 5 || j >= 20) {
+		return false;
 	}
+	printf("Lora connected!\n");
 	return true;
 }

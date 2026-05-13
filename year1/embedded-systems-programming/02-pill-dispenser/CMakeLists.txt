@@ -31,6 +31,7 @@ add_executable(${PROJECT_NAME}
     piezofunctions.c
     eepromfunctions.c
     eeprom_helpers.c
+    lorafunctions.c
 )
 
 # Create map/bin/hex/uf2 files

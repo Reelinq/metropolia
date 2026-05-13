@@ -47,6 +47,10 @@ static void init_i2c(void) {
     gpio_set_function(I2C_SCL_PIN, GPIO_FUNC_I2C);
 }
 
+static void init_lora() {
+	lora_init_msgs();
+}
+
 // --- Initialization ---
 
 void init_everything(void) {
@@ -57,5 +61,5 @@ void init_everything(void) {
 	init_leds();
 	init_switches();
 	init_i2c();
-	lora_init();
+	init_lora();
 }
