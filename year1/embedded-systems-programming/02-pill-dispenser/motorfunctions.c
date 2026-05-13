@@ -99,7 +99,7 @@ static uint16_t calculate_steps_per_rev(uint32_t total_steps) {
 }
 
 static uint16_t calculate_slot_steps(uint16_t steps_per_rev) {
-    return steps_per_rev / 8;
+    return (steps_per_rev+SLOTS*0.5) / SLOTS;
 }
 
 // --- Measurement / alignment ---
