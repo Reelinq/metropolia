@@ -6,4 +6,5 @@
 
 void piezo_gpio_callback(uint gpio, uint32_t event_mask);
 void piezo_init_queue(void);
+void piezo_flush(void);
 int piezo_detected(void);

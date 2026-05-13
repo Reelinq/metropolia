@@ -45,6 +45,7 @@ int main(void) {
 
             case DISPENSING:
                 for (uint8_t i = ws.value; i < 7; i++) {
+                    piezo_flush();
                     update_eeprom_motor_active(&ms, true);
                     dispense_pill(ss.value);
                     sleep_ms(FALLTIME);
