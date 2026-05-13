@@ -28,10 +28,9 @@
 #define TRIGGER_STEPS_ADDR 32756 // 4 bytes, expected value is around 315
 
 #define I2C_PORT i2c0
-/*#define I2C_SDA_PIN 16
+#define I2C_SDA_PIN 16
 #define I2C_SCL_PIN 17
 #define I2C_FREQ_HZ 100000 // 100 kHz standard mode
-*/
 
 #define EEPROM_ADDR 0x50 // 1010(fixed) + A1=0 + A0=0 (GND) + 0(fixed) = 0b1010000
 #define EEPROM_SIZE 32768u

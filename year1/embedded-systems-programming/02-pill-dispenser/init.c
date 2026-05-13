@@ -41,6 +41,12 @@ static void init_switches(void) {
     }
 }
 
+static void init_i2c(void) {
+    i2c_init(I2C_PORT, I2C_FREQ_HZ);
+    gpio_set_function(I2C_SDA_PIN, GPIO_FUNC_I2C);
+    gpio_set_function(I2C_SCL_PIN, GPIO_FUNC_I2C);
+}
+
 // --- Initialization ---
 
 void init_everything(void) {
@@ -50,4 +56,5 @@ void init_everything(void) {
     init_piezo();
     init_leds();
     init_switches();
+    init_i2c();
 }

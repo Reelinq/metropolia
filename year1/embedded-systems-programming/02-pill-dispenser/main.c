@@ -20,7 +20,7 @@ int main(void) {
     wheel_position_state ws = { 0, 0xFF };
     motor_active_state ms = { 0x00, 0xFF };
 
-    if (was_turning_on_shutdown(&ms)) { // BUG: code stuck in this function, does not progress further
+    if (was_turning_on_shutdown(&ms)) {
         if (!handle_interrupted_turn(&ms, &ss, &ws, &ts)) return 1;
     }
 
