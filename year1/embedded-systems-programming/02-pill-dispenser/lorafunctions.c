@@ -1,0 +1,111 @@
+
+
+static uart_inst_t *uart;
+
+bool receive_msg(char *msg_in) {
+	int i = 0;
+	char ch = ' ';
+	if (uart_is_readable_within_us(uart, LONGCH)) {
+		while(uart_is_readable_within_us(uart, SHORTCH) && ch != '\n') {
+			char ch = uart_getc(uart);
+			if (ch != '\n' && ch != '\r' && i < STRLEN-1) {
+				msg_in[i++] = ch;
+			}
+		}
+		msg_in[i] = '\0';
+		return true;
+	}
+	return false;
+}
+
+bool send_and_receive(char *msg_out, char *msg_in) {
+	uart_puts(uart, msg_out);
+	return receive_msg(msg_in);
+}
+
+void id_parcer(char *message) {
+	char *token = strtok(message, " ");
+	token = strtok(NULL, " ");
+	token = strtok(NULL, " ");
+
+	char ch = token[0];
+	int i = 1;
+	int j = 0;
+	while (ch != '\0') {
+		if (isdigit(ch) || isalpha(ch)) {
+			message[j++] = ch;
+		}
+		ch = token[i++];
+	}
+	message[j] = '\0';
+	strlwr(message);
+}
+
+bool check_lora_ok() {
+	char message[STRLEN];
+	send_and_receive("+AT\r\n", message);
+	printf("%s\n", message);
+	return (strcmp(message, "+AT: OK") == 0) ? true : false;
+}
+
+void combine_msg(char *str1, char *str2) {
+	if (strlen(str1) + strlen(str2) < STRLEN - 3) {
+		strcat(str1, str2);
+		strcat(str1, "\r\n");
+	}
+}
+
+bool lora_send_message(char *msg_out, bool calibrated) {
+	if (calibrated && check_lora_ok()) {
+		char message[STRLEN] = "AT+MSG=";
+		combine_msg(message, msg_out);
+		uart_puts(uart, message);
+		return true;
+	}
+	return false;
+}
+
+bool lora_msg(char *msg_out) {
+	return lora_send_message(msg_out, true);
+}
+
+bool lora_init_msgs() {
+	printf("Reached lora_init_msg\n");
+	if (!check_lora_ok()) {return false;}
+	char message[STRLEN];
+	send_and_receive("AT+MODE=LWOTAA\r\n", message);
+	printf("%s\n", message);
+	char appkey_msg[STRLEN] = "AT+KEY=APPKEY,";
+	combine_msg(appkey_msg, APPKEY);
+	send_and_receive(appkey_msg, message);
+	printf("%s\n", message);
+	send_and_receive("AT+CLASS=A\r\n", message);
+	printf("%s\n", message);
+	send_and_receive("AT+PORT=8\r\n", message);
+	printf("%s\n", message);
+	send_and_receive("AT+DR=5\r\n", message);
+	printf("%s\n", message);
+	do {
+		send_and_receive("AT+JOIN\r\n", message);
+		do {
+			receive_msg(message);
+			printf("%s\n", message);
+			sleep_ms(10);
+		} while (strstr(message, "Done") == NULL);
+	} while (strstr(message, "failed") != NULL);
+	printf("Lora connected!\n");
+	return true;
+}
+
+bool lora_init() {
+	uart = uart1;
+	gpio_set_function(RX, GPIO_FUNC_UART);
+	gpio_set_function(TX, GPIO_FUNC_UART);
+	uart_init(uart, DATARATE);
+
+	printf("reachec lora_init\n");
+	if (!lora_init_msgs()) {
+		return false;	
+	}
+	return true;
+}
