@@ -6,8 +6,7 @@
 // Piezo sensor
 #define PIEZO_PIN 27
 #define QUEUELEN 10
-// fall time of the item
-#define FALLTIME 90
+#define FALLTIME 90 // fall time of the item
 
 // Stepper motor controller
 #define MOTORPIN1 2
@@ -42,11 +41,23 @@
 #define PIN_SW0 9
 #define PIN_SW1 8
 
-// Configurations
+// --- Configuration ---
+
+// Global configuration values - adjust as needed
 #define SECONDS_BETWEEN_PILLS 30
 #define LED_BLINK_INTERVAL_MS 500
 #define CALIB_ROTATIONS 3
+
+// Calibration thresholds - adjust if using a different motor or mechanism
 #define MAX_STEPS 4100 // Safe upper bound (expected value is 4096)
 #define EXPECTED_STEPS 4096
 #define SLOTS 8
+
+// Tolerances for calibration validation
+#define EXPECTED_TRIGGER_STEPS 325
+#define MIN_TRIGGER_STEPS 320
+#define MAX_TRIGGER_STEPS_VALID 330
+// Smaller tolerance, as value gets rounded, instead being floored to nearest integer, so should be more consistent
 #define EXPECTED_SLOT_STEPS (EXPECTED_STEPS / SLOTS)
+#define MAX_SLOT_STEPS 515
+#define MIN_SLOT_STEPS 510
