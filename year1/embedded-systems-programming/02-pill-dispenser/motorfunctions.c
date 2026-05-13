@@ -22,7 +22,7 @@ static void put_motorpins(uint8_t a, uint8_t b, uint8_t c, uint8_t d) {
     gpio_put(MOTORPIN4, d);
 }
 
-static void motor_step(int *step) {
+static void motor_step(int *step, bool backwards) {
     put_motorpins(
         states[*step][0],
         states[*step][1],
@@ -30,9 +30,19 @@ static void motor_step(int *step) {
         states[*step][3]
     );
 
-    (*step)++;
+    if (backwards) {
+        (*step)--;
 
-    if (*step > 7) { *step = 0; }
+        if (*step < 0) {
+            *step = 7;
+        }
+    } else {
+        (*step)++;
+
+        if (*step > 7) {
+            *step = 0;
+        }
+    }
 
     sleep_ms(1);
 }
@@ -47,34 +57,38 @@ static bool opto_is_clear(void) {
     return gpio_get(OPTO_PIN) == 0;
 }
 
-static bool move_until_opto_blocked(int *step, uint16_t max_steps) {
+static bool move_until_opto_blocked(int *step, uint16_t max_steps, bool backwards) {
     for (uint16_t i = 0; i < max_steps; i++) {
-        motor_step(step);
+        motor_step(step, backwards);
 
-        if (opto_is_blocked()) { return true; }
+        if (opto_is_blocked()) {
+            return true;
+        }
     }
 
     return false;
 }
 
-static bool move_until_opto_clear(int *step, uint16_t max_steps) {
+static bool move_until_opto_clear(int *step, uint16_t max_steps, bool backwards) {
     for (uint16_t i = 0; i < max_steps; i++) {
-        motor_step(step);
+        motor_step(step, backwards);
 
-        if (opto_is_clear()) { return true; }
+        if (opto_is_clear()) {
+            return true;
+        }
     }
 
     return false;
 }
 
-static bool move_to_next_blocked_position(int *step, uint16_t max_steps) {
+static bool move_to_next_blocked_position(int *step, uint16_t max_steps, bool backwards) {
     if (opto_is_clear()) {
-        if (!move_until_opto_blocked(step, max_steps)) {
+        if (!move_until_opto_blocked(step, max_steps, backwards)) {
             return false;
         }
     }
 
-    return move_until_opto_clear(step, max_steps);
+    return move_until_opto_clear(step, max_steps, backwards);
 }
 
 // --- Calibration helpers ---
@@ -84,7 +98,7 @@ static void reset_calibration_state(void) {
 }
 
 static bool find_starting_position(int *step) {
-    if (!move_to_next_blocked_position(step, MAX_STEPS)) {
+    if (!move_to_next_blocked_position(step, MAX_STEPS, false)) {
         return false;
     }
 
@@ -111,7 +125,7 @@ static uint16_t measure_one_rotation(int *step, uint16_t *steps_per_trigger) {
     uint16_t trigger_width = 0;
 
     for (uint16_t i = 0; i < MAX_STEPS / 8; i++) {
-        motor_step(step);
+        motor_step(step, false);
         count++;
 
         if (opto_is_blocked()) {
@@ -129,7 +143,7 @@ static uint16_t measure_one_rotation(int *step, uint16_t *steps_per_trigger) {
     *steps_per_trigger = trigger_width;
 
     for (uint16_t i = count; i < MAX_STEPS; i++) {
-        motor_step(step);
+        motor_step(step, false);
         count++;
 
         if (opto_is_clear()) {
@@ -143,9 +157,9 @@ static uint16_t measure_one_rotation(int *step, uint16_t *steps_per_trigger) {
     return 0;
 }
 
-static bool align_opto_fork(int *step, uint16_t steps_per_trigger) {
+static bool align_opto_fork(int *step, uint16_t steps_per_trigger, bool backwards) {
     if (!at_leading_edge) {
-        if (!move_to_next_blocked_position(step, MAX_STEPS)) {
+        if (!move_to_next_blocked_position(step, MAX_STEPS, backwards)) {
             printf("Error: could not align opto fork\n");
             return false;
         }
@@ -161,7 +175,7 @@ static bool align_opto_fork(int *step, uint16_t steps_per_trigger) {
     uint16_t half = steps_per_trigger / 2;
 
     for (uint16_t i = 0; i < half; i++) {
-        motor_step(step);
+        motor_step(step, backwards);
     }
 
     at_leading_edge = false;
@@ -214,7 +228,7 @@ calibration_result calibrate(void) {
     uint16_t steps_per_slot = calculate_slot_steps(steps_per_rev);
     uint16_t steps_per_trigger = calculate_trigger_steps(total_trigger_steps);
 
-    if (!align_opto_fork(&step, steps_per_trigger)) {
+    if (!align_opto_fork(&step, steps_per_trigger, false)) {
         printf("Calibration failed: could not align\n");
         return result;
     }
@@ -247,7 +261,7 @@ void dispense_pill(uint16_t slot_steps) {
     int step = 0;
 
     for (uint16_t i = 0; i < slot_steps; i++) {
-        motor_step(&step);
+        motor_step(&step, false);
     }
 }
 
@@ -261,16 +275,16 @@ bool recalibrate(wheel_position_state *ws, slot_steps_state *ss, trigger_steps_s
         return false;
     }
 
-    if (!move_to_next_blocked_position(&step, MAX_STEPS)) {
+    if (!move_to_next_blocked_position(&step, MAX_STEPS, true)) {
         printf("Recalibration failed\n");
         return false;
     }
 
     at_leading_edge = true;
 
-    if (!align_opto_fork(&step, ts->value)) {
+    if (!align_opto_fork(&step, ts->value, true)) {
         printf("Recalibration alignment failed\n");
-        return false;
+        return false;git switch -c advanced --track origin/advanced
     }
 
     // Move to the last known position based on EEPROM values
