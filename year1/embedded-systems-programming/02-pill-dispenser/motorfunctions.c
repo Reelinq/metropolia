@@ -33,9 +33,7 @@ static void motor_step(int *step) {
 
     (*step)++;
 
-    if (*step > 7) {
-        *step = 0;
-    }
+    if (*step > 7) { *step = 0; }
 
     sleep_ms(1);
 }
@@ -54,9 +52,7 @@ static bool move_until_opto_blocked(int *step, uint16_t max_steps) {
     for (uint16_t i = 0; i < max_steps; i++) {
         motor_step(step);
 
-        if (opto_is_blocked()) {
-            return true;
-        }
+        if (opto_is_blocked()) { return true; }
     }
 
     return false;
@@ -66,9 +62,7 @@ static bool move_until_opto_clear(int *step, uint16_t max_steps) {
     for (uint16_t i = 0; i < max_steps; i++) {
         motor_step(step);
 
-        if (opto_is_clear()) {
-            return true;
-        }
+        if (opto_is_clear()) { return true; }
     }
 
     return false;
