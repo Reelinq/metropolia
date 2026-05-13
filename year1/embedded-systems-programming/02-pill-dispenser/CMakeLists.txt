@@ -29,6 +29,8 @@ add_executable(${PROJECT_NAME}
     motorfunctions.c
     buttonfunctions.c
     piezofunctions.c
+    eepromfunctions.c
+    eeprom_helpers.c
 )
 
 # Create map/bin/hex/uf2 files
@@ -39,6 +41,7 @@ target_link_libraries(${PROJECT_NAME}
         pico_stdlib
         hardware_pwm
         hardware_gpio
+        hardware_i2c
 )
 # Disable usb output, enable uart output
 pico_enable_stdio_usb(${PROJECT_NAME} 0)

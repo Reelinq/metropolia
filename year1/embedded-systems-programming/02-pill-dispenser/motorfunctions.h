@@ -6,7 +6,14 @@
 #include "pico/stdlib.h"
 #include "hardware/gpio.h"
 #include "config.h"
+#include "eeprom_helpers.h"
 
-uint16_t calibrate(void);
+typedef struct {
+    uint16_t steps_per_slot;
+    uint16_t steps_per_trigger;
+    bool success;
+} calibration_result;
+
+calibration_result calibrate(void);
 void dispense_pill(uint16_t slot_steps);
-bool recalibrate(void);
+bool recalibrate(wheel_position_state *ws, slot_steps_state *ss, trigger_steps_state *ts);

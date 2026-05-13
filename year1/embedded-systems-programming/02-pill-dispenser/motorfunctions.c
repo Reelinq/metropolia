@@ -11,7 +11,6 @@ const static uint8_t states[8][4] = {
     {1, 0, 0, 1}
 };
 
-static uint16_t last_opto_trigger_width = 0;
 static bool at_leading_edge = false;
 
 // --- Low-level motor control ---
@@ -82,7 +81,6 @@ static bool move_to_next_blocked_position(int *step, uint16_t max_steps) {
 
 static void reset_calibration_state(void) {
     at_leading_edge = false;
-    last_opto_trigger_width = 0;
 }
 
 static bool find_starting_position(int *step) {
@@ -102,29 +100,33 @@ static uint16_t calculate_slot_steps(uint16_t steps_per_rev) {
     return (steps_per_rev+SLOTS*0.5) / SLOTS;
 }
 
+static uint16_t calculate_trigger_steps(uint32_t total_trigger_steps) {
+    return total_trigger_steps / CALIB_ROTATIONS;
+}
+
 // --- Measurement / alignment ---
 
-static uint16_t measure_one_rotation(int *step) {
+static uint16_t measure_one_rotation(int *step, uint16_t *steps_per_trigger) {
     uint16_t count = 0;
-    uint16_t opto_trigger_width = 0;
+    uint16_t trigger_width = 0;
 
     for (uint16_t i = 0; i < MAX_STEPS / 8; i++) {
         motor_step(step);
         count++;
 
         if (opto_is_blocked()) {
-            opto_trigger_width = count;
+            trigger_width = count;
             break;
         }
     }
 
-    if (opto_trigger_width == 0) {
-        printf("Error: opto did not become clear\n");
+    if (trigger_width == 0) {
+        printf("Error: opto did not become blocked\n");
         at_leading_edge = false;
         return 0;
     }
 
-    last_opto_trigger_width = opto_trigger_width;
+    *steps_per_trigger = trigger_width;
 
     for (uint16_t i = count; i < MAX_STEPS; i++) {
         motor_step(step);
@@ -136,12 +138,12 @@ static uint16_t measure_one_rotation(int *step) {
         }
     }
 
-    printf("Error: opto did not become blocked again\n");
+    printf("Error: opto did not become clear again\n");
     at_leading_edge = false;
     return 0;
 }
 
-static bool align_opto_fork(int *step) {
+static bool align_opto_fork(int *step, uint16_t steps_per_trigger) {
     if (!at_leading_edge) {
         if (!move_to_next_blocked_position(step, MAX_STEPS)) {
             printf("Error: could not align opto fork\n");
@@ -151,12 +153,12 @@ static bool align_opto_fork(int *step) {
         at_leading_edge = true;
     }
 
-    if (last_opto_trigger_width == 0) {
-        printf("Error: slot width was not measured\n");
+    if (steps_per_trigger == 0) {
+        printf("Error: trigger width was not measured\n");
         return false;
     }
 
-    uint16_t half = last_opto_trigger_width / 2;
+    uint16_t half = steps_per_trigger / 2;
 
     for (uint16_t i = 0; i < half; i++) {
         motor_step(step);
@@ -168,10 +170,17 @@ static bool align_opto_fork(int *step) {
 
 // --- Public functions ---
 
-uint16_t calibrate(void) {
+calibration_result calibrate(void) {
+    calibration_result result = {
+        .steps_per_slot = 0,
+        .steps_per_trigger = 0,
+        .success = false
+    };
+
     int step = 0;
 
     uint16_t measured_steps[CALIB_ROTATIONS];
+    uint16_t measured_triggers[CALIB_ROTATIONS];
 
     reset_calibration_state();
 
@@ -179,49 +188,59 @@ uint16_t calibrate(void) {
 
     if (!find_starting_position(&step)) {
         printf("Calibration failed: could not find starting position\n");
-        return 0;
+        return result;
     }
 
-    uint32_t total_steps = 0; // Init after finding starting position to avoid counting extra steps on failed attempts
+    uint32_t total_steps = 0;
+    uint32_t total_trigger_steps = 0;
 
     for (uint16_t i = 0; i < CALIB_ROTATIONS; i++) {
-        uint16_t steps = measure_one_rotation(&step);
+        uint16_t trigger_steps = 0;
+        uint16_t rotation_steps = measure_one_rotation(&step, &trigger_steps);
 
-        if (steps == 0) {
+        if (rotation_steps == 0 || trigger_steps == 0) {
             printf("Calibration failed at rotation %d\n", i + 1);
-            return 0;
+            return result;
         }
 
-        measured_steps[i] = steps;
-        total_steps += steps;
+        measured_steps[i] = rotation_steps;
+        measured_triggers[i] = trigger_steps;
+
+        total_steps += rotation_steps;
+        total_trigger_steps += trigger_steps;
     }
 
     uint16_t steps_per_rev = calculate_steps_per_rev(total_steps);
+    uint16_t steps_per_slot = calculate_slot_steps(steps_per_rev);
+    uint16_t steps_per_trigger = calculate_trigger_steps(total_trigger_steps);
 
-    if (!align_opto_fork(&step)) {
+    if (!align_opto_fork(&step, steps_per_trigger)) {
         printf("Calibration failed: could not align\n");
-        return 0;
+        return result;
     }
 
-    uint16_t slot_steps = calculate_slot_steps(steps_per_rev);
-
-    // Print afterward to avoid messing with timing of measurements
     for (uint16_t i = 0; i < CALIB_ROTATIONS; i++) {
         printf(
-            "Calibrated revolution %d/%d at %d steps\n",
+            "Calibrated revolution %d/%d at %d steps, trigger width %d steps\n",
             i + 1,
             CALIB_ROTATIONS,
-            measured_steps[i]
+            measured_steps[i],
+            measured_triggers[i]
         );
     }
 
     printf(
-        "Calibration complete: slot_steps=%d steps_per_rev=%d\n",
-        slot_steps,
+        "Calibration complete: steps_per_slot=%d steps_per_trigger=%d steps_per_rev=%d\n",
+        steps_per_slot,
+        steps_per_trigger,
         steps_per_rev
     );
 
-    return slot_steps;
+    result.steps_per_slot = steps_per_slot;
+    result.steps_per_trigger = steps_per_trigger;
+    result.success = true;
+
+    return result;
 }
 
 void dispense_pill(uint16_t slot_steps) {
@@ -230,4 +249,35 @@ void dispense_pill(uint16_t slot_steps) {
     for (uint16_t i = 0; i < slot_steps; i++) {
         motor_step(&step);
     }
+}
+
+bool recalibrate(wheel_position_state *ws, slot_steps_state *ss, trigger_steps_state *ts) {
+    printf("Running safe recalibration\n");
+
+    int step = 0;
+
+    if (ts->value == 0) {
+        printf("Recalibration failed: trigger steps is zero\n");
+        return false;
+    }
+
+    if (!move_to_next_blocked_position(&step, MAX_STEPS)) {
+        printf("Recalibration failed\n");
+        return false;
+    }
+
+    at_leading_edge = true;
+
+    if (!align_opto_fork(&step, ts->value)) {
+        printf("Recalibration alignment failed\n");
+        return false;
+    }
+
+    // Move to the last known position based on EEPROM values
+    for (uint8_t i = 0; i < ws->value; i++) {
+        dispense_pill(ss->value);
+    }
+
+    printf("Safe recalibration complete\n");
+    return true;
 }

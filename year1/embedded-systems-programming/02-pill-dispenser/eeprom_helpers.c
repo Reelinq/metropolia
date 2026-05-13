@@ -57,6 +57,33 @@ static bool load_eeprom_byte(uint16_t addr, eeprom_byte *eb) {
     return true;
 }
 
+static bool save_eeprom_u16pair(uint16_t addr, uint16_t value, uint16_t not_value) {
+    uint8_t buf[4] = {
+        (uint8_t)(value >> 8), (uint8_t)(value & 0xFF),
+        (uint8_t)(not_value >> 8), (uint8_t)(not_value & 0xFF)
+    };
+    if (!eeprom_write(addr, buf, 4)) {
+        printf("EEPROM write failed at addr 0x%04X!\n", addr);
+        return false;
+    }
+    return true;
+}
+
+static bool load_eeprom_u16pair(uint16_t addr, uint16_t *value, uint16_t *not_value) {
+    uint8_t buf[4];
+    if (!eeprom_read(addr, buf, 4)) {
+        printf("EEPROM read failed at addr 0x%04X!\n", addr);
+        return false;
+    }
+    *value = (uint16_t)(buf[0] << 8) | buf[1];
+    *not_value = (uint16_t)(buf[2] << 8) | buf[3];
+    if (*value != (uint16_t)~(*not_value)) {
+        printf("EEPROM data corrupt at addr 0x%04X!\n", addr);
+        return false;
+    }
+    return true;
+}
+
 // --- Higher level functions for motor ---
 
 static bool is_motor_active_state_valid(const motor_active_state *ms) {
@@ -130,39 +157,72 @@ bool eeprom_load_wheel_position(wheel_position_state *ws) {
     return true;
 }
 
-// --- Higher level functions for calib step ---
+// --- Higher level functions for slot steps ---
 
-static bool is_calib_step_state_valid(const calib_step_state *cs) {
-    return (cs->value >= 1 && cs->value <= 8) &&
-           (cs->value == (uint8_t)~cs->not_value);
+static bool is_slot_steps_valid(const slot_steps_state *ss) {
+    return (ss->value == EXPECTED_SLOT_STEPS) &&
+           (ss->value == (uint16_t)~ss->not_value);
 }
 
-void set_calib_step_state(calib_step_state *cs, uint8_t step) {
-    cs->value = step;
-    cs->not_value = ~step;
+void set_slot_steps_state(slot_steps_state *ss, uint16_t steps) {
+    ss->value = steps;
+    ss->not_value = ~steps;
 }
 
-bool eeprom_save_calib_step(const calib_step_state *cs) {
-    eeprom_byte eb = { cs->value, cs->not_value };
-    if (!save_eeprom_byte(CALIB_STEP_ADDR, &eb)) {
+bool eeprom_save_slot_steps(const slot_steps_state *ss) {
+    if (!save_eeprom_u16pair(SLOT_STEPS_ADDR, ss->value, ss->not_value)) {
         return false;
     }
-    printf("Saved calib_step=%u at addr 0x%04X\n", cs->value, CALIB_STEP_ADDR);
+    printf("Saved slot_steps=%u at addr 0x%04X\n", ss->value, SLOT_STEPS_ADDR);
     return true;
 }
 
-bool eeprom_load_calib_step(calib_step_state *cs) {
-    eeprom_byte eb;
-    if (!load_eeprom_byte(CALIB_STEP_ADDR, &eb)) {
-        printf("Failed to load calib_step from EEPROM!\n");
+bool eeprom_load_slot_steps(slot_steps_state *ss) {
+    if (!load_eeprom_u16pair(SLOT_STEPS_ADDR, &ss->value, &ss->not_value)) {
+        printf("Failed to load slot_steps from EEPROM!\n");
         return false;
     }
-    cs->value = eb.value;
-    cs->not_value = eb.not_value;
-    if (!is_calib_step_state_valid(cs)) {
-        printf("EEPROM calib_step out of range (%u)!\n", cs->value);
+    if (!is_slot_steps_valid(ss)) {
+        printf("EEPROM slot_steps out of range (%u)!\n", ss->value);
         return false;
     }
-    printf("Read calib_step=%u from addr 0x%04X\n", cs->value, CALIB_STEP_ADDR);
+    printf("Read slot_steps=%u from addr 0x%04X\n", ss->value, SLOT_STEPS_ADDR);
+    return true;
+}
+
+// --- Higher level functions for trigger steps ---
+
+static bool is_trigger_steps_valid(const trigger_steps_state *ts) {
+    return (ts->value > 0) &&
+           (ts->value <= EXPECTED_SLOT_STEPS) &&
+           (ts->value == (uint16_t)~ts->not_value);
+}
+
+void set_trigger_steps_state(trigger_steps_state *ts, uint16_t steps) {
+    ts->value = steps;
+    ts->not_value = ~steps;
+}
+
+bool eeprom_save_trigger_steps(const trigger_steps_state *ts) {
+    if (!save_eeprom_u16pair(TRIGGER_STEPS_ADDR, ts->value, ts->not_value)) {
+        return false;
+    }
+
+    printf("Saved trigger_steps=%u at addr 0x%04X\n", ts->value, TRIGGER_STEPS_ADDR);
+    return true;
+}
+
+bool eeprom_load_trigger_steps(trigger_steps_state *ts) {
+    if (!load_eeprom_u16pair(TRIGGER_STEPS_ADDR, &ts->value, &ts->not_value)) {
+        printf("Failed to load trigger_steps from EEPROM!\n");
+        return false;
+    }
+
+    if (!is_trigger_steps_valid(ts)) {
+        printf("EEPROM trigger_steps out of range (%u)!\n", ts->value);
+        return false;
+    }
+
+    printf("Read trigger_steps=%u from addr 0x%04X\n", ts->value, TRIGGER_STEPS_ADDR);
     return true;
 }
