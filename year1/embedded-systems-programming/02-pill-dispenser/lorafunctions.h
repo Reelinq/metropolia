@@ -19,3 +19,6 @@
 #define SHORTCH 20000
 
 #define APPKEY "YOUR_APPKEY"
+
+bool lora_msg(char *msg_out);
+bool lora_init(void);

@@ -50,11 +50,12 @@ static void init_i2c(void) {
 // --- Initialization ---
 
 void init_everything(void) {
-    stdio_init_all();
-    init_motorpins();
-    init_opto();
-    init_piezo();
-    init_leds();
-    init_switches();
-    init_i2c();
+	stdio_init_all();
+	init_motorpins();
+	init_opto();
+	init_piezo();
+	init_leds();
+	init_switches();
+	init_i2c();
+	lora_init();
 }
