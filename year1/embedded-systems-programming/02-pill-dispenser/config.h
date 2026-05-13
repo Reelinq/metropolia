@@ -39,3 +39,4 @@
 #define SECONDS_BETWEEN_PILLS 30
 #define LED_BLINK_INTERVAL_MS 500
 #define CALIB_ROTATIONS 3
+#define MAX_STEPS 4100 // Safe upper bound (expected value is 4096)
