@@ -11,7 +11,7 @@ void piezo_init_queue(void) {
     queue_init(&piezo_events, sizeof(int), QUEUELEN);
 }
 
-bool piezo_detected() {
+int piezo_detected() {
     int num = 0;
     while (queue_try_remove(&piezo_events, &num));
     return num;

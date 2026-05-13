@@ -18,7 +18,7 @@ int main(void) {
         for (uint8_t i = 0; i < 7; i++) {
             dispense_pill(slot_steps);
             sleep_ms(FALLTIME);
-            if (!piezo_detected()) { led_blink(5); } //BUG: Does not work with first pill for some reason, but should be fine for subsequent ones
+            if (piezo_detected() == 0) { led_blink(5); } //BUG: Does not work with first pill for some reason, but should be fine for subsequent ones
             if (i < 6) { sleep_ms(5 * 1000); }
         }
     }
