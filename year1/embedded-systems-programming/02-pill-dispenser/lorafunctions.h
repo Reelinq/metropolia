@@ -10,5 +10,5 @@
 #include "hardware/uart.h"
 #include "config.h"
 
-bool lora_msg(char *msg_out);
+void lora_msg(char *msg_out);
 bool lora_init_msgs(void);

@@ -66,8 +66,10 @@ static bool lora_send_message(char *msg_out, bool calibrated) {
 }
 
 //simple version of lora_send_message
-bool lora_msg(char *msg_out) {
-	return lora_send_message(msg_out, true);
+void lora_msg(char *msg_out) {
+	if (!lora_send_message(msg_out, true)) {
+		printf("Failed to send message: %s\n", msg_out);
+	}
 }
 
 static void str_to_upper(char *string) {
@@ -80,7 +82,7 @@ bool lora_init_msgs(void) {
 	uart = uart1;
 	gpio_set_function(UART_RX_PIN, GPIO_FUNC_UART);
 	gpio_set_function(UART_TX_PIN, GPIO_FUNC_UART);
-	uart_init(uart, DATARATE);		
+	uart_init(uart, DATARATE);
 
 	printf("Reached lora_init_msg\n");
 	if (!check_lora_ok()) {return false;}
