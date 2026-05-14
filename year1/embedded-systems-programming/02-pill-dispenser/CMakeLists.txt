@@ -23,12 +23,25 @@ add_compile_options(-Wall
 
 # Tell CMake where to find the executable source file
 add_executable(${PROJECT_NAME}
-    main.c
-    init.c
-    ledfunctions.c
-    motorfunctions.c
-    buttonfunctions.c
-    piezofunctions.c
+    src/core/init.c
+    src/core/main_helpers.c
+    src/core/main.c
+    src/eeprom/eepromfunctions.c
+    src/eeprom/eeprom_helpers.c
+    src/io/buttonfunctions.c
+    src/io/ledfunctions.c
+    src/io/piezofunctions.c
+    src/lora/lorafunctions.c
+    src/motor/motorfunctions.c
+)
+
+target_include_directories(${PROJECT_NAME} PRIVATE
+    ${CMAKE_SOURCE_DIR}/src/core
+    ${CMAKE_SOURCE_DIR}/src/eeprom
+    ${CMAKE_SOURCE_DIR}/src/io
+    ${CMAKE_SOURCE_DIR}/src/lora
+    ${CMAKE_SOURCE_DIR}/src/motor
+    ${CMAKE_SOURCE_DIR}/src
 )
 
 # Create map/bin/hex/uf2 files
@@ -39,6 +52,7 @@ target_link_libraries(${PROJECT_NAME}
         pico_stdlib
         hardware_pwm
         hardware_gpio
+        hardware_i2c
 )
 # Disable usb output, enable uart output
 pico_enable_stdio_usb(${PROJECT_NAME} 0)

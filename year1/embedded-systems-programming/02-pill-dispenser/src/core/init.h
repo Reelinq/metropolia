@@ -6,6 +6,8 @@
 #include "config.h"
 #include "motorfunctions.h"
 #include "piezofunctions.h"
+#include "lorafunctions.h"
+
 
 extern queue_t opto_events;
 
