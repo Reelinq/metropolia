@@ -1,3 +1,4 @@
+#pragma once
 // --- If you opened this file, you probably want to adjust settings below ---
 
 #define APPKEY "YOUR_APPKEY" // LoRaWAN AppKey for secure communication (replace with your own key)
