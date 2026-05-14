@@ -237,7 +237,7 @@ bool eeprom_load_device_state(device_state_state *ds) {
     ds->not_value = eb.not_value;
 
     if (!is_device_state_valid(ds)) {
-        printf("EEPROM device_state out of range (%u)! Expected 0-%u\n", ds->value, DEVICE_STATES_AMOUNT - 1);
+        printf("EEPROM device_state out of range (%u)! Expected 0-%u\n", ds->value, DEVICE_STATE_COUNT - 1);
         return false;
     }
 

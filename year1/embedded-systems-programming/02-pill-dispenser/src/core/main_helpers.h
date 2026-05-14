@@ -22,6 +22,8 @@ typedef struct {
 
 void set_device_state(device_context *ctx, device_state new_state);
 
+void lora_send_and_print(const char *msg);
+
 void validate_eeprom_data(device_context *ctx);
 void handle_power_loss_recovery(device_context *ctx);
 

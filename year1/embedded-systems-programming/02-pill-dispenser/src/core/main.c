@@ -21,27 +21,27 @@ int main(void) {
     validate_eeprom_data(&ctx);
     handle_power_loss_recovery(&ctx);
 
-    lora_msg("Device booted up");
+    lora_send_and_print("Device booted up");
 
     while (true) {
         switch (state) {
             case WAITING_TO_CALIBRATE: {
-                lora_msg("Waiting for button press to start calibration");
+                lora_send_and_print("Waiting for button press to start calibration");
                 wait_for_button(LED_WAIT_BLINK, PIN_SW0);
                 set_device_state(&ctx, CALIBRATING);
                 break;
             }
 
             case CALIBRATING: {
-                lora_msg("Starting calibration...");
+                lora_send_and_print("Starting calibration...");
                 bool success = run_calibration(&ctx);
-                lora_msg(success ? "Calibration successful" : "Calibration failed");
+                lora_send_and_print(success ? "Calibration successful" : "Calibration failed");
                 set_device_state(&ctx, success ? WAITING_TO_DISPENSE : WAITING_TO_CALIBRATE);
                 break;
             }
 
             case WAITING_TO_DISPENSE: {
-                lora_msg("Waiting for button press to start dispensing");
+                lora_send_and_print("Waiting for button press to start dispensing");
                 wait_for_button(LED_WAIT_ON, PIN_SW1);
                 set_device_state(&ctx, DISPENSING_ROTATING);
                 break;
@@ -61,7 +61,7 @@ int main(void) {
             case DISPENSING_PIEZO_CHECK: {
                 sleep_ms(FALLTIME);
                 bool dispensed = piezo_detected() != 0;
-                lora_msg(dispensed ? "Pill dispensed" : "Pill not dispensed");
+                lora_send_and_print(dispensed ? "Pill dispensed" : "Pill not dispensed");
                 if (!dispensed) { led_blink(5); }
                 set_device_state(&ctx, DISPENSING_WAITING);
                 break;
