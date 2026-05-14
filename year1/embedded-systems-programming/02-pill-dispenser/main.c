@@ -50,27 +50,31 @@ int main(void) {
             case DISPENSING_ROTATING: {
                 if (ws.value >= 7) {
                     finish_dispensing(&ctx);
-                    break;
+                } else {
+                    log_dispensing_slot(&ctx);
+                    rotate_to_next_slot(&ctx);
+                    set_device_state(&ctx, DISPENSING_PIEZO_CHECK);
                 }
-                log_dispensing_slot(&ctx);
-                rotate_to_next_slot(&ctx);
+                break;
+            }
+
+            case DISPENSING_PIEZO_CHECK: {
+                sleep_ms(FALLTIME);
+                bool dispensed = piezo_detected() != 0;
+                lora_msg(dispensed ? "Pill dispensed" : "Pill not dispensed");
+                if (!dispensed) { led_blink(5); }
                 set_device_state(&ctx, DISPENSING_WAITING);
                 break;
             }
 
             case DISPENSING_WAITING: {
-                bool dispensed = check_pill_dispensed();
-                lora_msg(dispensed ? "Pill dispensed" : "Pill not dispensed");
-                if (!dispensed) led_blink(5);
-
+                sleep_ms(5 * 1000);
                 if (ws.value >= 7) {
                     finish_dispensing(&ctx);
-                    break;
+                } else {
+                    set_device_state(&ctx, DISPENSING_ROTATING);
                 }
-                sleep_ms(5 * 1000);
-                set_device_state(&ctx, DISPENSING_ROTATING);
                 break;
-
             }
         }
     }

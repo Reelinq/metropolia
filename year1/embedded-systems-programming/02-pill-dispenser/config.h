@@ -70,4 +70,4 @@
 #define MIN_SLOT_STEPS 510
 
 // How much states inside main.c
-#define DEVICE_STATES_AMOUNT 5
+#define DEVICE_STATES_AMOUNT 6

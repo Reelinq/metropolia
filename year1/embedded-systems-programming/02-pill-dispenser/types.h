@@ -6,7 +6,8 @@ typedef enum {
     CALIBRATING = 1,
     WAITING_TO_DISPENSE = 2,
     DISPENSING_ROTATING = 3,
-    DISPENSING_WAITING = 4
+    DISPENSING_PIEZO_CHECK = 4,
+    DISPENSING_WAITING = 5
 } device_state;
 
 typedef struct {

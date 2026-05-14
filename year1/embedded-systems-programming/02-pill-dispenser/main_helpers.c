@@ -27,11 +27,14 @@ void handle_power_loss_recovery(device_context *ctx) {
             lora_msg("Failed to resume interrupted rotation, please recalibrate manually");
             set_device_state(ctx, WAITING_TO_CALIBRATE);
         } else {
-            set_device_state(ctx, DISPENSING_WAITING);
+            set_device_state(ctx, DISPENSING_ROTATING);
         }
     } else if (*ctx->state == DISPENSING_WAITING) {
-        lora_msg("Device was powered off during dispensing wait, resuming from next pill...");
-        set_device_state(ctx, DISPENSING_ROTATING);
+        lora_msg("Device was powered off during dispensing timer...");
+        set_device_state(ctx, DISPENSING_WAITING);
+    } else if (*ctx->state == DISPENSING_PIEZO_CHECK) {
+        lora_msg("Device was powered off during dispensing, checking if pill was dispensed...");
+        set_device_state(ctx, DISPENSING_PIEZO_CHECK);
     }
 }
 
@@ -55,11 +58,6 @@ void rotate_to_next_slot(device_context *ctx) {
     piezo_flush();
     dispense_pill(ctx->ss->value);
     update_eeprom_wheel_position(ctx->ws, ctx->ws->value + 1);
-}
-
-bool check_pill_dispensed(void) {
-    sleep_ms(FALLTIME);
-    return piezo_detected() != 0;
 }
 
 void finish_dispensing(device_context *ctx) {

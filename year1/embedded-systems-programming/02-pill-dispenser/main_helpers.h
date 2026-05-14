@@ -28,5 +28,4 @@ void handle_power_loss_recovery(device_context *ctx);
 bool run_calibration(device_context *ctx);
 void log_dispensing_slot(device_context *ctx);
 void rotate_to_next_slot(device_context *ctx);
-bool check_pill_dispensed(void);
 void finish_dispensing(device_context *ctx);
