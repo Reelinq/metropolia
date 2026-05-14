@@ -205,7 +205,7 @@ bool eeprom_load_trigger_steps(trigger_steps_state *ts) {
 // --- Higher level functions for device state ---
 
 static bool is_device_state_valid(const device_state_state *ds) {
-    return (ds->value <= DEVICE_STATES_AMOUNT - 1) &&
+    return (ds->value <= DEVICE_STATE_COUNT - 1) &&
            (ds->value == (uint8_t)~ds->not_value);
 }
 

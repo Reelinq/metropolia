@@ -7,7 +7,8 @@ typedef enum {
     WAITING_TO_DISPENSE = 2,
     DISPENSING_ROTATING = 3,
     DISPENSING_PIEZO_CHECK = 4,
-    DISPENSING_WAITING = 5
+    DISPENSING_WAITING = 5,
+    DEVICE_STATE_COUNT // always last, equals n + 1, used to validate state values read from EEPROM
 } device_state;
 
 typedef struct {
