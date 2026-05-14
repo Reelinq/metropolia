@@ -36,11 +36,10 @@
 #define I2C_SCL_PIN 17
 #define I2C_FREQ_HZ 100000 // 100 kHz standard mode
 
-#define MOTOR_ACTIVE_ADDR 32766 // 2 bytes, expected values are 0x0000 (inactive) and 0xAAAA (active)
-#define WHEEL_POS_ADDR 32764 // 2 bytes, expected values are 0-7 for valid positions
+#define WHEEL_POS_ADDR 32766 // 2 bytes, expected values are 0-7 for valid positions
+#define DEVICE_STATE_ADDR 32764 // 2 bytes, expected values are 0-2
 #define SLOT_STEPS_ADDR 32760 // 4 bytes, expected value is around 512
 #define TRIGGER_STEPS_ADDR 32756 // 4 bytes, expected value is around 325
-#define DEVICE_STATE_ADDR 32754 // 2 bytes, expected values are 0-2
 
 // LEDs
 #define PIN_LED0 20
@@ -71,4 +70,4 @@
 #define MIN_SLOT_STEPS 510
 
 // How much states inside main.c
-#define DEVICE_STATES_AMOUNT 4
+#define DEVICE_STATES_AMOUNT 5

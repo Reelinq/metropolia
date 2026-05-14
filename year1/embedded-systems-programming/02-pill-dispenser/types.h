@@ -5,18 +5,14 @@ typedef enum {
     WAITING_TO_CALIBRATE = 0,
     CALIBRATING = 1,
     WAITING_TO_DISPENSE = 2,
-    DISPENSING = 3
+    DISPENSING_ROTATING = 3,
+    DISPENSING_WAITING = 4
 } device_state;
 
 typedef struct {
     uint8_t value;
     uint8_t not_value;
 } eeprom_byte;
-
-typedef struct {
-    uint8_t value;
-    uint8_t not_value;
-} motor_active_state;
 
 typedef struct {
     uint8_t value;

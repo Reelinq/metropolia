@@ -84,42 +84,6 @@ static bool load_eeprom_u16pair(uint16_t addr, uint16_t *value, uint16_t *not_va
     return true;
 }
 
-// --- Higher level functions for motor ---
-
-static bool is_motor_active_state_valid(const motor_active_state *ms) {
-    return (ms->value == 0xAA || ms->value == 0x00) &&
-           (ms->value == (uint8_t)~ms->not_value);
-}
-
-void set_motor_active_state(motor_active_state *ms, bool active) {
-    ms->value = active ? 0xAA : 0x00;
-    ms->not_value = ~ms->value;
-}
-
-bool eeprom_save_motor_active(const motor_active_state *ms) {
-    eeprom_byte eb = { ms->value, ms->not_value };
-    if (!save_eeprom_byte(MOTOR_ACTIVE_ADDR, &eb)) {
-        return false;
-    }
-    printf("Saved motor_active=0x%02X at addr 0x%04X\n", ms->value, MOTOR_ACTIVE_ADDR);
-    return true;
-}
-
-bool eeprom_load_motor_active(motor_active_state *ms) {
-    eeprom_byte eb;
-    if (!load_eeprom_byte(MOTOR_ACTIVE_ADDR, &eb)) {
-        return false;
-    }
-    ms->value = eb.value;
-    ms->not_value = eb.not_value;
-    if (!is_motor_active_state_valid(ms)) {
-        printf("EEPROM motor_active unexpected value (0x%02X)!\n", ms->value);
-        return false;
-    }
-    printf("Read motor_active=0x%02X from addr 0x%04X\n", ms->value, MOTOR_ACTIVE_ADDR);
-    return true;
-}
-
 // --- Higher level functions for wheel position ---
 
 static bool is_wheel_position_state_valid(const wheel_position_state *ws) {

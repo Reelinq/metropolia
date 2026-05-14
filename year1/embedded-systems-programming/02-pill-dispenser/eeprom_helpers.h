@@ -9,10 +9,6 @@
 #include "eepromfunctions.h"
 #include "types.h"
 
-void set_motor_active_state(motor_active_state *ms, bool active);
-bool eeprom_save_motor_active(const motor_active_state *ms);
-bool eeprom_load_motor_active(motor_active_state *ms);
-
 void set_wheel_position_state(wheel_position_state *ws, uint8_t turns);
 bool eeprom_save_wheel_position(const wheel_position_state *ws);
 bool eeprom_load_wheel_position(wheel_position_state *ws);
