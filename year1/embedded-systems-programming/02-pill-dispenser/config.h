@@ -62,9 +62,9 @@
 #define SLOTS 8
 
 // Tolerances for calibration validation
-#define EXPECTED_TRIGGER_STEPS 325
-#define MIN_TRIGGER_STEPS 320
-#define MAX_TRIGGER_STEPS_VALID 330
+#define EXPECTED_TRIGGER_STEPS 320
+#define MIN_TRIGGER_STEPS 315
+#define MAX_TRIGGER_STEPS 325
 // Smaller tolerance, as value gets rounded, instead being floored to nearest integer, so should be more consistent
 #define EXPECTED_SLOT_STEPS (EXPECTED_STEPS / SLOTS)
 #define MAX_SLOT_STEPS 515

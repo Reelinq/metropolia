@@ -200,7 +200,7 @@ bool eeprom_load_slot_steps(slot_steps_state *ss) {
 
 static bool is_trigger_steps_valid(const trigger_steps_state *ts) {
     return (ts->value >= MIN_TRIGGER_STEPS) &&
-           (ts->value <= MAX_TRIGGER_STEPS_VALID) &&
+           (ts->value <= MAX_TRIGGER_STEPS) &&
            (ts->value == (uint16_t)~ts->not_value);
 }
 
@@ -229,7 +229,7 @@ bool eeprom_load_trigger_steps(trigger_steps_state *ts) {
             "EEPROM trigger_steps out of range (%u)! Expected %u-%u\n",
             ts->value,
             MIN_TRIGGER_STEPS,
-            MAX_TRIGGER_STEPS_VALID
+            MAX_TRIGGER_STEPS
         );
         return false;
     }
