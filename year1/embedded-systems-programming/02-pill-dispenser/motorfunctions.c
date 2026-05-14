@@ -122,37 +122,30 @@ static uint16_t calculate_trigger_steps(uint32_t total_trigger_steps) {
 
 static uint16_t measure_one_rotation(int *step, uint16_t *steps_per_trigger) {
     uint16_t count = 0;
-    uint16_t trigger_width = 0;
-
-    for (uint16_t i = 0; i < MAX_STEPS / 8; i++) {
+    for (uint16_t i = 0; i < MAX_STEPS; i++) {
         motor_step(step, false);
         count++;
 
         if (opto_is_blocked()) {
-            trigger_width = count;
-            break;
+            *steps_per_trigger = count;
+
+            for (uint16_t j = 0; j < MAX_STEPS; j++) {
+                motor_step(step, false);
+                count++;
+
+                if (opto_is_clear()) {
+                    at_leading_edge = true;
+                    return count;
+                }
+            }
+
+            printf("Error: opto did not become clear again\n");
+            at_leading_edge = false;
+            return 0;
         }
     }
 
-    if (trigger_width == 0) {
-        printf("Error: opto did not become blocked\n");
-        at_leading_edge = false;
-        return 0;
-    }
-
-    *steps_per_trigger = trigger_width;
-
-    for (uint16_t i = count; i < MAX_STEPS; i++) {
-        motor_step(step, false);
-        count++;
-
-        if (opto_is_clear()) {
-            at_leading_edge = true;
-            return count;
-        }
-    }
-
-    printf("Error: opto did not become clear again\n");
+    printf("Error: opto did not become blocked\n");
     at_leading_edge = false;
     return 0;
 }
