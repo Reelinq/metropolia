@@ -78,8 +78,8 @@ static void str_to_upper(char *string) {
 
 bool lora_init_msgs(void) {
 	uart = uart1;
-	gpio_set_function(RX, GPIO_FUNC_UART);
-	gpio_set_function(TX, GPIO_FUNC_UART);
+	gpio_set_function(UART_RX_PIN, GPIO_FUNC_UART);
+	gpio_set_function(UART_TX_PIN, GPIO_FUNC_UART);
 	uart_init(uart, DATARATE);		
 
 	printf("Reached lora_init_msg\n");

@@ -14,11 +14,18 @@
 #define MOTORPIN3 6
 #define MOTORPIN4 13
 
-/*
 // LoRaWAN
-#define UART_TX_PIN 4
-#define UART_RX_PIN 5
-*/
+#define STRLEN 200
+#define DATARATE 9600
+#define UART_RX_PIN 4
+#define UART_TX_PIN 5
+#define BOUNCE 40
+#define TRIES 5
+
+#define LONGCH 500000
+#define SHORTCH 20000
+
+#define APPKEY "YOUR_APPKEY"
 
 // EEPROM
 #define EEPROM_ADDR 0x50 // 1010(fixed) + A1=0 + A0=0 (GND) + 0(fixed) = 0b1010000
