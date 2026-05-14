@@ -7,8 +7,6 @@
 #include "motorfunctions.h"
 #include "piezofunctions.h"
 #include "lorafunctions.h"
-
-
-extern queue_t opto_events;
+#include "hardware/i2c.h"
 
 void init_everything(void);

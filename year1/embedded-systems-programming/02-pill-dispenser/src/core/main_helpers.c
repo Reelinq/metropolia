@@ -10,6 +10,15 @@ void lora_send_and_print(const char *msg) {
     printf("%s\n", msg);
 }
 
+device_state read_eeprom_device_state(device_state_state *ds) {
+    if (!eeprom_load_device_state(ds)) {
+        lora_send_and_print("Device state invalid or missing, defaulting to CALIBRATING");
+        update_eeprom_device_state(ds, CALIBRATING);
+        return CALIBRATING;
+    }
+    return (device_state)ds->value;
+}
+
 void validate_eeprom_data(device_context *ctx) {
     if (*ctx->state == WAITING_TO_CALIBRATE || *ctx->state == CALIBRATING) {
         return;

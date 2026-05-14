@@ -6,7 +6,6 @@
 #include "pico/stdlib.h"
 #include "hardware/gpio.h"
 #include "config.h"
-#include "eeprom_helpers.h"
 #include "types.h"
 
 typedef struct {
