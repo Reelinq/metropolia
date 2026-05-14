@@ -27,9 +27,12 @@ int main(void) {
 
     device_state state = read_eeprom_device_state(&ds);
 
-    if (was_turning_on_shutdown(&ms)) {
-        lora_msg("Device was turned off mid motor turn, resuming...");
 
+    if (state == CALIBRATING) {
+        lora_msg("Device was powered off during calibration, recalibrating...");
+        update_eeprom_motor_active(&ms, false);
+    } else if (was_turning_on_shutdown(&ms)) {
+        lora_msg("Device was turned off mid motor turn, resuming...");
         if (!handle_interrupted_turn(&ms, &ss, &ws, &ts)) {
             lora_msg("Failed to resume interrupted turn, please recalibrate");
             set_device_state(&ds, &state, WAITING_TO_CALIBRATE);
