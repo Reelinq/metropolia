@@ -2,9 +2,10 @@
 #include <stdint.h>
 
 typedef enum {
-    CALIBRATING = 0,
-    WAITING_TO_DISPENSE = 1,
-    DISPENSING = 2
+    WAITING_TO_CALIBRATE = 0,
+    CALIBRATING = 1,
+    WAITING_TO_DISPENSE = 2,
+    DISPENSING = 3
 } device_state;
 
 typedef struct {
