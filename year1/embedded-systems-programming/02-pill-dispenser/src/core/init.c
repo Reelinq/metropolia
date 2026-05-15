@@ -61,5 +61,6 @@ void init_everything(void) {
     init_leds();
     init_switches();
     init_i2c();
+    sleep_ms(2000);
     init_lora();
 }
