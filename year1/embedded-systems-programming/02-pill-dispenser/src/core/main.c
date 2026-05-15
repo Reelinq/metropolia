@@ -16,13 +16,14 @@ int main(void) {
 
     device_state state = read_eeprom_device_state(&ds);
 
+    printf("Device state: %d\n", state);
+
     device_context ctx = { &ss, &ts, &ws, &ds, &state };
 
     validate_eeprom_data(&ctx);
     handle_power_loss_recovery(&ctx);
 
     lora_send_and_print("Boot");
-    sleep_ms(1000); // Give LoRa module time to send message
 
     while (true) {
         switch (state) {
@@ -34,9 +35,7 @@ int main(void) {
             }
 
             case CALIBRATING: {
-                char msg[64];
-                snprintf(msg, sizeof(msg), "Calibrating %d times...\n", CALIB_ROTATIONS);
-                lora_send_and_print(msg);
+                printf("Calibrating %d times...\n", CALIB_ROTATIONS);
                 bool success = run_calibration(&ctx);
                 lora_send_and_print(success ? "Calibration successful" : "Calibration failed");
                 set_device_state(&ctx, success ? WAITING_TO_DISPENSE : WAITING_TO_CALIBRATE);
@@ -68,10 +67,10 @@ int main(void) {
                 char msg[64];
 
                 snprintf(error_msg, sizeof(error_msg),
-                        "Pill not dispensed from slot %d", (int)ws.value + 1);
+                        "Pill not dispensed from slot %d", (int)ws.value);
 
                 snprintf(msg, sizeof(msg),
-                        "Pill dispensed from slot %d", (int)ws.value + 1);
+                        "Pill dispensed from slot %d", (int)ws.value);
 
                 lora_send_and_print(dispensed ? msg : error_msg);
                 if (!dispensed) { led_blink(5); }

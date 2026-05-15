@@ -14,9 +14,9 @@
 #define SLOTS 8 // Number of slots for pills in the wheel
 
 // Trigger = opto fork being clear
-#define EXPECTED_TRIGGER_STEPS 320
-#define MIN_TRIGGER_STEPS 310
-#define MAX_TRIGGER_STEPS 330
+#define EXPECTED_TRIGGER_STEPS 300
+#define MIN_TRIGGER_STEPS 250
+#define MAX_TRIGGER_STEPS 350
 
 // Smaller tolerance, as value gets rounded, instead being floored to nearest integer, so should be more consistent
 #define EXPECTED_SLOT_STEPS (EXPECTED_STEPS / SLOTS)
