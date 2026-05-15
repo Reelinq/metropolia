@@ -44,8 +44,8 @@
 #define DATARATE 9600
 #define UART_RX_PIN 4
 #define UART_TX_PIN 5
-#define BOUNCE 40
 #define TRIES 5
+#define POLL 20
 #define LONGCH 500000
 #define SHORTCH 20000
 

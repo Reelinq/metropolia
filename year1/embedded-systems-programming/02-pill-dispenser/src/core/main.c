@@ -21,19 +21,22 @@ int main(void) {
     validate_eeprom_data(&ctx);
     handle_power_loss_recovery(&ctx);
 
-    lora_send_and_print("Device booted up");
+    lora_send_and_print("Boot");
+    sleep_ms(1000); // Give LoRa module time to send message
 
     while (true) {
         switch (state) {
             case WAITING_TO_CALIBRATE: {
-                lora_send_and_print("Waiting for button press to start calibration");
+                printf("Waiting to calibrate\n");
                 wait_for_button(LED_WAIT_BLINK, PIN_SW0);
                 set_device_state(&ctx, CALIBRATING);
                 break;
             }
 
             case CALIBRATING: {
-                lora_send_and_print("Starting calibration...");
+                char msg[64];
+                snprintf(msg, sizeof(msg), "Calibrating %d times...\n", CALIB_ROTATIONS);
+                lora_send_and_print(msg);
                 bool success = run_calibration(&ctx);
                 lora_send_and_print(success ? "Calibration successful" : "Calibration failed");
                 set_device_state(&ctx, success ? WAITING_TO_DISPENSE : WAITING_TO_CALIBRATE);
@@ -41,7 +44,7 @@ int main(void) {
             }
 
             case WAITING_TO_DISPENSE: {
-                lora_send_and_print("Waiting for button press to start dispensing");
+                lora_send_and_print("Waiting to dispense");
                 wait_for_button(LED_WAIT_ON, PIN_SW1);
                 set_device_state(&ctx, DISPENSING_ROTATING);
                 break;
@@ -51,7 +54,6 @@ int main(void) {
                 if (ws.value >= 7) {
                     finish_dispensing(&ctx);
                 } else {
-                    log_dispensing_slot(&ctx);
                     rotate_to_next_slot(&ctx);
                     set_device_state(&ctx, DISPENSING_PIEZO_CHECK);
                 }
@@ -61,14 +63,24 @@ int main(void) {
             case DISPENSING_PIEZO_CHECK: {
                 sleep_ms(FALLTIME);
                 bool dispensed = piezo_detected() != 0;
-                lora_send_and_print(dispensed ? "Pill dispensed" : "Pill not dispensed");
+
+                char error_msg[64];
+                char msg[64];
+
+                snprintf(error_msg, sizeof(error_msg),
+                        "Pill not dispensed from slot %d", (int)ws.value + 1);
+
+                snprintf(msg, sizeof(msg),
+                        "Pill dispensed from slot %d", (int)ws.value + 1);
+
+                lora_send_and_print(dispensed ? msg : error_msg);
                 if (!dispensed) { led_blink(5); }
                 set_device_state(&ctx, DISPENSING_WAITING);
                 break;
             }
 
             case DISPENSING_WAITING: {
-                sleep_ms(5 * 1000);
+                sleep_ms(SECONDS_BETWEEN_PILLS * 1000);
                 if (ws.value >= 7) {
                     finish_dispensing(&ctx);
                 } else {

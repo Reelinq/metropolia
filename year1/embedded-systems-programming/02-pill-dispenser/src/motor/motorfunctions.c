@@ -204,8 +204,6 @@ calibration_result calibrate(void) {
 
     reset_calibration_state();
 
-    printf("Calibrating %d times...\n", CALIB_ROTATIONS);
-
     if (!find_starting_position()) {
         printf("Calibration failed: could not find starting position\n");
         return result;
