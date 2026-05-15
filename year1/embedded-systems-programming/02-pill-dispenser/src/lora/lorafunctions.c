@@ -44,7 +44,6 @@ static void id_parcer(char *message) {
 static bool check_lora_ok(void) {
     char message[STRLEN];
     send_and_receive("+AT\r\n", message);
-    printf("%s\n", message);
     return (strcmp(message, "+AT: OK") == 0) ? true : false;
 }
 
@@ -84,21 +83,16 @@ bool lora_init_msgs(void) {
     gpio_set_function(UART_TX_PIN, GPIO_FUNC_UART);
     uart_init(uart, DATARATE);
 
-    printf("Reached lora_init_msg\n");
+    printf("Attempting to connect to lora\n");
     if (!check_lora_ok()) {return false;}
     char message[STRLEN];
     send_and_receive("AT+MODE=LWOTAA\r\n", message);
-    printf("%s\n", message);
     char appkey_msg[STRLEN] = "AT+KEY=APPKEY,";
     combine_msg(appkey_msg, APPKEY);
     send_and_receive(appkey_msg, message);
-    printf("%s\n", message);
     send_and_receive("AT+CLASS=A\r\n", message);
-    printf("%s\n", message);
     send_and_receive("AT+PORT=8\r\n", message);
-    printf("%s\n", message);
     send_and_receive("AT+DR=5\r\n", message);
-    printf("%s\n", message);
     int i = 0;
     int j = 0;
     do {
@@ -106,13 +100,12 @@ bool lora_init_msgs(void) {
         j = 0;
         do {
             receive_msg(message);
-            printf("%s\n", message);
             sleep_ms(10);
             j++;
-        } while (strstr(message, "Done") == NULL && j < 20);
+        } while (strstr(message, "Done") == NULL && j < 15);
         i++;
-    } while (strstr(message, "failed") != NULL && i < 5);
-    if (i >= 5 || j >= 20) {
+    } while (strstr(message, "failed") != NULL && i < 3);
+    if (i >= 3 || j >= 15) {
         return false;
     }
     printf("Lora connected!\n");
