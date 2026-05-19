@@ -1,93 +1,234 @@
-# Pilldispenser
+# Automated Pill Dispenser
+
+An automatic pill dispensor powered by Raspberry Pi Pico with EEPROM for state persistence, using a rotating wheel system. The device will dispense pills once in configurated time, verify the pill dispensation using piezo sensor, and communicate status through LoRaWAN.
+
+---
+
+## Features
+
+- **Power-loss recovery**: The device saves its progress after every step and resumes correctly from wherever it left off on reboot
+- **Multi-rotation calibration**: Calibration measurements are taken over several full rotations and averaged, improving accuracy and consistency
+- **Slot position tracking**: The current slot is remembered across power cycles, so the dispense sequence is never lost
+- **Reliable pill detection**: Pill drops are detected and logged the moment they happen, so a dispensed pill is never silently missed
+- **LoRaWAN status reporting**: Boot, calibration, and per-slot dispense results are all reported over the network, with automatic retries if the initial connection fails
+- **Single-file configuration**: All timing, tolerances, and credentials live in `config.h`, making the program easy to tweak
+
+---
+
+## Setup and Flashing
+
+### 1. Hardware that you need
+
+| Item | Quantity |
+|---|---|
+| Raspberry Pi Pico + JWH Add-on Board v1.4 | 1 |
+| Raspberry Pi Debug Probe | 1 |
+| Grove - LoRa-E5 (STM32WLE5JC) | 1 |
+| 28BYJ-48 5V DC Stepper Motor | 1 |
+| ULN2003 Stepper Motor Driver Board | 1 |
+| Crowtal I2C EEPROM v2.0 | 1 |
+| Piezo and Opto-fork sensor (Grove 4-pin compatible) | 1 |
+| Motor housing (3D printed) | 1 |
+| Dispenser wheel (3D printed) | 1 |
+| USB Type-A to Micro USB cable | 2 |
+| Grove 4-pin buckled cable | 3 |
+| 3-pin JST to 3-pin JST cable | 1 |
+| 3-pin JST to 0.1-inch header male cable | 1 |
+
+> **Note:** Many cables may be included with the components (e.g. the LoRa-E5 may come with a Grove cable). Check what's included before buying extra cables.
+
+> **Note:** If you are 3D printing the motor housing yourself, make sure to include a slot for the piezo sensor so that dispensed pills will hit it on the way down. No 3D model is currently available.
 
 
+> **Note:** If you are a Metropolia student, hardware listed above can be borrowed from the [Metropolia library](https://metropolia.finna.fi/Record/3amk.306337?sid=5349877002).
 
-## Getting started
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+### 2. Wiring
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+Connect the components to the Raspberry Pi Pico Add-On Board as follows.
 
-## Add your files
+**PicoProbe**
+1. Connect the JST-JST cable to the connector marked **D** on the PicoProbe and the other end to the debug connector next to the WiFi module.
+2. Connect the JST-Male cable to the connector marked **U** on the PicoProbe and connect the loose ends: orange to GP1, yellow to GP0, and black to GND.
+3. Connect a USB-A to Micro USB cable to the PicoProbe and plug the other end into your PC.
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
+**LoRa module**
+- Connect the LoRa module to the UART1 connector using a Grove cable.
+
+**Stepper motor**
+1. Connect the motor to the driver board using the 5-pin cable.
+2. Connect the driver board's VDD, IN1–IN4, and GND pins to connector J13 on the Add-On Board.
+
+**EEPROM**
+- Connect the EEPROM to the I2C_0 connector using a Grove cable.
+
+**Piezo and opto-fork sensor**
+- Connect both sensors to the ADC_1 connector using a Grove cable.
+
+**Power**
+- Connect the Add-On Board to your PC using the second USB-A to Micro USB cable.
+
+### 3. Prerequisites (Linux)
+
+Install the required tools:
+
+```bash
+sudo apt install cmake ninja-build gcc-arm-none-eabi openocd
+```
+
+Clone the Pico SDK and set the environment variable:
+
+```bash
+git clone https://github.com/raspberrypi/pico-sdk.git --recurse-submodules
+export PICO_SDK_PATH=/path/to/pico-sdk
+```
+
+Add the export to your `~/.bashrc` to make it permanent:
+
+```bash
+echo 'export PICO_SDK_PATH=/path/to/pico-sdk' >> ~/.bashrc
+source ~/.bashrc
+```
+
+### 4. Configure
+
+Open `src/config.h` and set your LoRaWAN AppKey:
+
+```c
+#define APPKEY "your_app_key_here"
+```
+
+Adjust any other settings such as `SECONDS_BETWEEN_PILLS` or `CALIB_ROTATIONS` if needed. See the [Configuration](#configuration) section for a full explanation.
+
+### 5. Build and Flash (Linux)
+
+Run the build and flash script from the project root:
+
+```bash
+chmod +x buildandprogramscript.sh
+./buildandprogramscript.sh
+```
+
+This will build the project and flash it to the development board via the PicoProbe. The board will reset and start running automatically once flashing is complete.
+
+---
+
+## How does device work
+
+### Configuration
+
+All user-facing settings are in `config.h`:
+
+```c
+#define APPKEY "..."               // LoRaWAN AppKey — replace with your own
+#define SECONDS_BETWEEN_PILLS 30   // Delay between dispensing pills (seconds)
+#define LED_BLINK_INTERVAL_MS 500  // LED blink rate when waiting for input (ms)
+#define CALIB_ROTATIONS 3          // Number of full rotations used for calibration
+```
+
+Motor/mechanism settings (change if using different hardware):
+
+```c
+#define SLOTS 8                    // Number of pill slots in the wheel
+#define MAX_STEPS 4100             // Maximum steps per revolution (safety limit)
+#define EXPECTED_STEPS 4096        // Expected steps per revolution
+```
+
+Calibration tolerances can also be adjusted via `MIN/MAX_SLOT_STEPS` and `MIN/MAX_TRIGGER_STEPS`.
+
+Other settings in `config.h` are intended for developers and should only be changed if you know what you are doing.
+
+### Device States
+
+The device operates as a state machine. The state is persisted to EEPROM so it survives power loss.
 
 ```
-cd existing_repo
-git remote add origin https://gitlab.metropolia.fi/ronimin/pilldispenser.git
-git branch -M main
-git push -uf origin main
+WAITING_TO_CALIBRATE
+        │  (press SW0)
+        ▼
+   CALIBRATING
+        │  (success)
+        ▼
+WAITING_TO_DISPENSE
+        │  (press SW1)
+        ▼
+DISPENSING_ROTATING  ──────────────────────────────────┐
+        │  (slot reached)                               │
+        ▼                                               │
+DISPENSING_PIEZO_CHECK                                  │
+        │  (pill detected or not — LoRa message sent)   │
+        ▼                                               │
+DISPENSING_WAITING                                      │
+        │  (slots < 8)                   │
+        └──────────────────────────────────────────────┘
+        │  (all 8 slots done)
+        ▼
+WAITING_TO_CALIBRATE  (wheel reset, ready for refill)
 ```
 
-## Integrate with your tools
+### EEPROM Layout
 
-- [ ] [Set up project integrations](https://gitlab.metropolia.fi/ronimin/pilldispenser/-/settings/integrations)
+State is stored with bitwise complement redundancy (`value` + `~value`) to detect corruption.
 
-## Collaborate with your team
+| Address | Size | Contents |
+|---|---|---|
+| `0x7FF4` (32756) | 4 bytes | Trigger steps (value + ~value) |
+| `0x7FF8` (32760) | 4 bytes | Slot steps (value + ~value) |
+| `0x7FFC` (32764) | 2 bytes | Device state (value + ~value) |
+| `0x7FFE` (32766) | 2 bytes | Wheel position 0–7 (value + ~value) |
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
+If any stored value fails its integrity check, the device will fallback into `WAITING_TO_CALIBRATE` state.
 
-## Test and Deploy
+### Power Loss Recovery
 
-Use the built-in continuous integration in GitLab.
+The device handles unexpected power loss based on the state stored in EEPROM:
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+| State at power loss | Recovery behaviour |
+|---|---|
+| `CALIBRATING` | Automatically re-runs calibration |
+| `DISPENSING_ROTATING` | Re-homes the wheel and resumes from the last known position |
+| `DISPENSING_PIEZO_CHECK` | Re-runs the pill detection check and resumes from the last known position |
+| `DISPENSING_WAITING` | Resumes the waiting timer and resumes from the last known position |
 
-***
+Any other state resumes normally on reboot.
 
-# Editing this README
+### Calibration
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+Calibration is triggered by pressing **SW0** while in `WAITING_TO_CALIBRATE` state.
 
-## Suggestions for a good README
+The process:
+1. Finds the opto-fork edge as a reference position.
+2. Measures the number of steps per full revolution over `CALIB_ROTATIONS` rotations, averaging for accuracy.
+3. Measures the opto-fork trigger width (how many steps the fork is clear per pass).
+4. Calculates slot and trigger steps from the averaged measurements.
+5. Centers the wheel on the first slot (aligns to the midpoint of the trigger).
+6. Saves calibration data to EEPROM.
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+Valid calibration ranges (can be changed in `config.h`):
 
-## Name
-Choose a self-explaining name for your project.
+| Value | Min | Max |
+|---|---|---|
+| Steps per slot | 510 | 515 |
+| Steps per trigger | 250 | 350 |
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+### Dispensing
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+Dispensing is triggered by pressing **SW1** while in `WAITING_TO_DISPENSE` state.
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+For each of the 8 slots:
+1. The motor rotates exactly `steps_per_slot` steps to the next slot.
+2. The wheel position is saved to EEPROM.
+3. After `FALLTIME` (90 ms), the piezo queue is checked for an impact event.
+4. A LoRa message is sent reporting success or failure for that slot.
+5. If the pill was not detected, the LED blinks 5 times as an alert.
+6. The device waits `SECONDS_BETWEEN_PILLS` before moving to the next slot.
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+After all 8 slots are dispensed, the wheel position resets to 0 and the device returns to `WAITING_TO_CALIBRATE`.
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+### LoRaWAN
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+The device uses a long range communication module (LoRa) for sending the devices state into the cloud. The device sends a message for booting the device, calibration being done, for each pill being dispensed and for the device being empty. The device can have only one percent (1%) airtime. This means the device can send one message around every 20 seconds. Fortunately there is enough time between the state changes for this to not be a problem.
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+The initialisation starts with the device checking the connection with the “AT” command.  The device sends a series of commands to have the correct settings and then sends LoRa its appkey that is needed for connection with the cloud. Lastly the device sends a “JOIN” command and waits for successful joining. In the case of failure the device tries again. Before sending a message, the device checks the connection with the “AT” command. The device then sends the desired message. The device also needs to sleep for a while after a sudden power loss, as otherwise LoRa is unable to reconnect to the server.
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+The messages are able to be seen by joining the servers Wi-Fi and subscribing to the devices MQTT broker.
