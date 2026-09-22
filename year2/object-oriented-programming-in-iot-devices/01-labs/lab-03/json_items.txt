@@ -1,0 +1,3 @@
+{ "Name": "Apple", "Weight": 150, "Price": 0.50, "Discount": 0 }
+{ "Name": "Laptop", "Weight": 2000, "Price": 999.99, "Discount": 10 }
+{ "Name": "Coffee", "Weight": 500, "Price": 6.90, "Discount": 5 }
