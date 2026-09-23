@@ -11,7 +11,7 @@ project(pico_exercises C CXX ASM)
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_CXX_STANDARD 17)
 
-# Initialise the Pico SDK (once, for every exercise below)
+# Initialise the Pico SDK (once, for every lab below)
 pico_sdk_init()
 
 add_compile_options(-Wall
@@ -23,8 +23,5 @@ add_compile_options(-Wall
 # Shared code
 add_subdirectory(oled_drivers)
 
-# Exercises (each folder builds its own firmware)
-add_subdirectory(exercise1)
-add_subdirectory(exercise2)
-add_subdirectory(exercise3)
-add_subdirectory(exercise4)
+# Labs (lab 1 has no code)
+add_subdirectory(lab2)
