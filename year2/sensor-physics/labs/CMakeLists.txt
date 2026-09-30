@@ -25,3 +25,4 @@ add_subdirectory(oled_drivers)
 
 # Labs (lab 1 has no code)
 add_subdirectory(lab2)
+add_subdirectory(lab3)
