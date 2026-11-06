@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IoT Temperature Monitor</title>
+  <style>
+    :root { font-family: system-ui, sans-serif; color: #172533; background: #f3f7fa; }
+    body { max-width: 720px; margin: 3rem auto; padding: 0 1rem; }
+    main { background: white; padding: 1.5rem; border-radius: 12px; box-shadow: 0 4px 20px #10203012; }
+    #temperature { font-size: 2rem; font-weight: 700; }
+    .readings { display: flex; gap: 2rem; flex-wrap: wrap; }
+    .status { padding: .5rem .75rem; border-radius: 6px; background: #edf2f5; }
+    .fields { display: flex; gap: 1rem; flex-wrap: wrap; margin: 1rem 0; }
+    label { display: grid; gap: .3rem; }
+    input { padding: .5rem; max-width: 9rem; }
+    button { padding: .55rem 1rem; cursor: pointer; }
+    #message { min-height: 1.5rem; }
+    .muted { color: #4e6374; }
+
+    .alarm-normal {
+      color: green;
+    }
+
+    .alarm-triggered {
+      color: red;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body onload="renderDashboard() ; updateAlarmStatus()">
+  <main>
+    <h1>IoT Temperature Monitor</h1>
+    <p class="muted">Exercise 1 — simulated data (no Pico W connection yet)</p>
+    <p>Current temperature: <span id="temperature">No reading yet</span></p>
+    <div class="readings">
+      <p>Low alarm: <strong id="low-value">—</strong></p>
+      <p>High alarm: <strong id="high-value">—</strong></p>
+    </div>
+    <p class="status" id="alarm-status" role="status">Status not available</p>
+    <button id="refresh" type="button">Simulate new reading</button>
+    <h2>Alarm settings</h2>
+    <form id="alarm-form" autocomplete="off">
+      <div class="fields">
+        <label>Low alarm (°C) <input id="low-input" type="number" step="0.1" placeholder="15.0" required></label>
+        <label>High alarm (°C) <input id="high-input" type="number" step="0.1" placeholder="30.0" required></label>
+      </div>
+      <button type="submit">Apply alarm settings</button>
+    </form>
+    <p id="message" role="status"></p>
+  </main>
+  <script>
+    // One shared model will eventually represent values reported by the Pico W.
+    const deviceState = { temperatureC: 23.4, lowAlarmC: 15.0, highAlarmC: 30.0 };
+
+    function renderDashboard() {
+      document.getElementById("temperature").textContent = deviceState.temperatureC + " °C";
+      document.getElementById("low-value").textContent = deviceState.lowAlarmC + " °C";
+      document.getElementById("high-value").textContent = deviceState.highAlarmC + " °C";
+    }
+
+    function updateAlarmStatus() {
+      const el = document.getElementById("alarm-status");
+
+      if (deviceState.temperatureC <= deviceState.lowAlarmC) {
+        el.textContent = "LOW TEMPERATURE ALARM";
+        el.className = "alarm-triggered";
+      } else if (deviceState.temperatureC >= deviceState.highAlarmC) {
+        el.textContent = "HIGH TEMPERATURE ALARM";
+        el.className = "alarm-triggered";
+      } else {
+        el.textContent = "NORMAL";
+        el.className = "alarm-normal";
+      }
+    }
+
+    const button = document.querySelector("#refresh");
+    button.addEventListener("click", () => {
+      deviceState.temperatureC = Number((10 + Math.random() * 30).toFixed(1));
+      renderDashboard();
+      updateAlarmStatus();
+    });
+
+    document.getElementById("alarm-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const low = Number(document.getElementById("low-input").value);
+      const high = Number(document.getElementById("high-input").value);
+      if (low < high) {
+        deviceState.lowAlarmC = low;
+        deviceState.highAlarmC = high;
+        renderDashboard();
+        updateAlarmStatus();
+      } else {
+        alert("Low alarm must be less than high alarm");
+      }
+    });
+  </script>
+</body>
+</html>
