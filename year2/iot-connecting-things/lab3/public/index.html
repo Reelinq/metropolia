@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IoT Temperature Monitor</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>IoT Temperature Monitor</h1>
+    <p class="muted">Exercise 3 — MQTT telemetry from a simulated device</p>
+    <p id="mqtt-status" role="status"></p>
+    <p>Current temperature: <span id="temperature">Waiting for a reading</span></p>
+    <div class="readings">
+      <p>Low alarm: <strong id="low-value">—</strong></p>
+      <p>High alarm: <strong id="high-value">—</strong></p>
+    </div>
+    <p class="status" id="alarm-status" role="status">Status not available</p>
+    <p id="pending" role="status"></p>
+    <button id="refresh" type="button">Refresh</button>
+    <h2>Alarm settings</h2>
+    <form id="alarm-form" autocomplete="off">
+      <div class="fields">
+        <label>Low alarm (°C) <input id="low-input" type="number" step="0.1" placeholder="15.0" required></label>
+        <label>High alarm (°C) <input id="high-input" type="number" step="0.1" placeholder="30.0" required></label>
+      </div>
+      <button type="submit">Apply alarm settings</button>
+    </form>
+    <p id="error-message" role="status"></p>
+  </main>
+  <script type="module" src="script.ts"></script>
+</body>
+</html>
