@@ -1,0 +1,7 @@
+#pragma once
+
+#define WIFI_SSID "YOUR_WIFI_SSID"
+#define WIFI_PASSWORD "YOUR_WIFI_PASSWORD"
+#define MQTT_BROKER_IP "172.20.10.3"
+#define MQTT_BROKER_PORT 1883
+#define MQTT_CLIENT_ID "course-pico1"
