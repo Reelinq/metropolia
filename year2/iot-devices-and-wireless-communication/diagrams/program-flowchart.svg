@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="730" height="850" viewBox="0 0 730 850" font-family="Liberation Sans, Arial, sans-serif"><rect width="730" height="850" fill="#fff"/><rect x="17.0" y="15.5" width="226" height="59" fill="#fff" stroke="#000" stroke-width="1.2"/>
+<text x="130" y="41.1" font-size="19" fill="#000" text-anchor="middle">User command or</text>
+<text x="130" y="62.1" font-size="19" fill="#000" text-anchor="middle">scheduled heating</text>
+<rect x="17.0" y="99.5" width="226" height="49" fill="#fff" stroke="#000" stroke-width="1.2"/>
+<text x="130" y="130.7" font-size="19" fill="#000" text-anchor="middle">Exit sleepmode</text>
+<rect x="17.0" y="173.5" width="226" height="83" fill="#fff" stroke="#000" stroke-width="1.2"/>
+<text x="130" y="200.7" font-size="19" fill="#000" text-anchor="middle">Read ambient</text>
+<text x="130" y="221.7" font-size="19" fill="#000" text-anchor="middle">temperature sensor and</text>
+<text x="130" y="242.7" font-size="19" fill="#000" text-anchor="middle">ohmmeter</text>
+<polygon points="9,342 130,289 251,342 130,395" fill="#000"/>
+<text x="130" y="331.7" font-size="13.5" fill="#fff" text-anchor="middle">Has the engine</text>
+<text x="130" y="346.7" font-size="13.5" fill="#fff" text-anchor="middle">reached wanted</text>
+<text x="130" y="361.7" font-size="13.5" fill="#fff" text-anchor="middle">temperature?</text>
+<rect x="17.0" y="437.0" width="226" height="46" fill="#fff" stroke="#000" stroke-width="1.2"/>
+<text x="130" y="466.6" font-size="19" fill="#000" text-anchor="middle">Don’t heat the engine</text>
+<rect x="17.0" y="513.5" width="226" height="83" fill="#fff" stroke="#000" stroke-width="1.2"/>
+<text x="130" y="540.6" font-size="19" fill="#000" text-anchor="middle">Read ambient</text>
+<text x="130" y="561.6" font-size="19" fill="#000" text-anchor="middle">temperature sensor and</text>
+<text x="130" y="582.6" font-size="19" fill="#000" text-anchor="middle">ohmmeter</text>
+<polygon points="9,684 130,631 251,684 130,737" fill="#000"/>
+<text x="130" y="673.7" font-size="13.5" fill="#fff" text-anchor="middle">Is the time limit</text>
+<text x="130" y="688.7" font-size="13.5" fill="#fff" text-anchor="middle">for keeping heat</text>
+<text x="130" y="703.7" font-size="13.5" fill="#fff" text-anchor="middle">reached?</text>
+<rect x="17.0" y="790.5" width="226" height="45" fill="#fff" stroke="#000" stroke-width="1.2"/>
+<text x="130" y="819.6" font-size="19" fill="#000" text-anchor="middle">Enter sleepmode</text>
+<rect x="345.0" y="321.5" width="226" height="41" fill="#fff" stroke="#000" stroke-width="1.2"/>
+<text x="458" y="348.6" font-size="19" fill="#000" text-anchor="middle">Heat the engine</text>
+<polygon points="337,215 458,162 579,215 458,268" fill="#000"/>
+<text x="458" y="197.2" font-size="13.5" fill="#fff" text-anchor="middle">Has the 3 hour</text>
+<text x="458" y="212.2" font-size="13.5" fill="#fff" text-anchor="middle">heating limit been</text>
+<text x="458" y="227.2" font-size="13.5" fill="#fff" text-anchor="middle">reached, or is</text>
+<text x="458" y="242.2" font-size="13.5" fill="#fff" text-anchor="middle">there a fault?</text>
+<polygon points="337,562 458,509 579,562 458,615" fill="#000"/>
+<text x="458" y="544.2" font-size="13.5" fill="#fff" text-anchor="middle">Has the</text>
+<text x="458" y="559.2" font-size="13.5" fill="#fff" text-anchor="middle">temperature</text>
+<text x="458" y="574.2" font-size="13.5" fill="#fff" text-anchor="middle">fallen under the</text>
+<text x="458" y="589.2" font-size="13.5" fill="#fff" text-anchor="middle">low threshold?</text>
+<polyline points="130,74.5 130,91.5" fill="none" stroke="#3465a4" stroke-width="1.3"/>
+<polygon points="130,99.5 135.5,88.5 124.5,88.5" fill="#3465a4"/>
+<polyline points="130,148.5 130,165.5" fill="none" stroke="#3465a4" stroke-width="1.3"/>
+<polygon points="130,173.5 135.5,162.5 124.5,162.5" fill="#3465a4"/>
+<polyline points="130,256.5 130,281" fill="none" stroke="#3465a4" stroke-width="1.3"/>
+<polygon points="130,289 135.5,278.0 124.5,278.0" fill="#3465a4"/>
+<polyline points="130,395 130,429" fill="none" stroke="#3465a4" stroke-width="1.3"/>
+<polygon points="130,437 135.5,426.0 124.5,426.0" fill="#3465a4"/>
+<polyline points="130,483 130,505.5" fill="none" stroke="#3465a4" stroke-width="1.3"/>
+<polygon points="130,513.5 135.5,502.5 124.5,502.5" fill="#3465a4"/>
+<polyline points="130,596.5 130,623" fill="none" stroke="#3465a4" stroke-width="1.3"/>
+<polygon points="130,631 135.5,620.0 124.5,620.0" fill="#3465a4"/>
+<polyline points="130,737 130,782.5" fill="none" stroke="#3465a4" stroke-width="1.3"/>
+<polygon points="130,790.5 135.5,779.5 124.5,779.5" fill="#3465a4"/>
+<polyline points="251,342 337,342" fill="none" stroke="#3465a4" stroke-width="1.3"/>
+<polygon points="345,342 334.0,347.5 334.0,336.5" fill="#3465a4"/>
+<polyline points="458,321.5 458,276" fill="none" stroke="#3465a4" stroke-width="1.3"/>
+<polygon points="458,268 452.5,279.0 463.5,279.0" fill="#3465a4"/>
+<polyline points="337,215 251,215" fill="none" stroke="#3465a4" stroke-width="1.3"/>
+<polygon points="243,215 254.0,209.5 254.0,220.5" fill="#3465a4"/>
+<polyline points="579,215 695,215 695,813 251,813" fill="none" stroke="#3465a4" stroke-width="1.3"/>
+<polygon points="243,813 254.0,807.5 254.0,818.5" fill="#3465a4"/>
+<polyline points="251,684 458,684 458,623" fill="none" stroke="#3465a4" stroke-width="1.3"/>
+<polygon points="458,615 452.5,626.0 463.5,626.0" fill="#3465a4"/>
+<polyline points="458,509 458,460 251,460" fill="none" stroke="#3465a4" stroke-width="1.3"/>
+<polygon points="243,460 254.0,454.5 254.0,465.5" fill="#3465a4"/>
+<polyline points="579,562 640,562 640,342 579,342" fill="none" stroke="#3465a4" stroke-width="1.3"/>
+<polygon points="571,342 582.0,336.5 582.0,347.5" fill="#3465a4"/>
+<text x="136" y="414" font-size="19" fill="#000">yes</text>
+<text x="254" y="335" font-size="19" fill="#000">no</text>
+<text x="138" y="758" font-size="19" fill="#000">yes</text>
+<text x="257" y="678" font-size="19" fill="#000">no</text>
+<text x="420" y="504" font-size="19" fill="#000">no</text>
+<text x="583" y="554" font-size="19" fill="#000">yes</text>
+<text x="303" y="207" font-size="19" fill="#000">no</text>
+<text x="583" y="207" font-size="19" fill="#000">yes</text></svg>
