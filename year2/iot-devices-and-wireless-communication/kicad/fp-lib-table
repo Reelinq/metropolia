@@ -1,0 +1,8 @@
+(fp_lib_table
+	(version 7)
+	(lib (name "side_leds") (type "KiCad") (uri "${KIPRJMOD}/side_leds/side_leds.pretty") (options "") (descr "Side-view indicator LEDs"))
+	(lib (name "wifi_module") (type "KiCad") (uri "${KIPRJMOD}/wifi_module/wifi_module.pretty") (options "") (descr "Ai-WB2-01M with mounting slot"))
+	(lib (name "relay_hf140ff") (type "KiCad") (uri "${KIPRJMOD}/relay_hf140ff/relay_hf140ff.pretty") (options "") (descr "Hongfa HF140FF relay"))
+	(lib (name "ylptec") (type "KiCad") (uri "${KIPRJMOD}/ylptec/ylptec.pretty") (options "") (descr "YLPTEC AC-DC modules and their fuse"))
+	(lib (name "easyeda2kicad") (type "KiCad") (uri "${KIPRJMOD}/easyeda2kicad/easyeda2kicad.pretty") (options "") (descr "Parts converted from EasyEDA/LCSC"))
+)

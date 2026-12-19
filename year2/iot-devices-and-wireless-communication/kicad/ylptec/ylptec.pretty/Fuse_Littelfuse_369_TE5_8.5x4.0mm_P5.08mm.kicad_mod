@@ -1,0 +1,27 @@
+(footprint "Fuse_Littelfuse_369_TE5_8.5x4.0mm_P5.08mm"
+	(version 20260206)
+	(generator "pcbnew")
+	(layer "F.Cu")
+	(descr "Littelfuse 369 TE5 radial fuse, 8.5x4.0x8.0 mm, 5.08 mm pitch")
+	(property "Reference" "REF**" (at 2.54 -3 0) (layer "F.SilkS") (uuid "edb81c85-7dd7-44de-a480-5b9353318d6e") (effects (font (size 1 1) (thickness 0.15))))
+	(property "Value" "Fuse_Littelfuse_369_" (at 2.54 3 0) (layer "F.Fab") (uuid "df62794d-4806-422e-945e-058db88303aa") (effects (font (size 1 1) (thickness 0.15))))
+	(attr through_hole)
+	(fp_rect (start -1.71 -2) (end 6.79 2) (stroke (width 0.1) (type solid)) (fill no) (layer "F.Fab") (uuid "e1be1906-7821-450c-8fd2-0fe7ec7111e2"))
+	(fp_rect (start -1.82 -2.11) (end 6.9 2.11) (stroke (width 0.12) (type solid)) (fill no) (layer "F.SilkS") (uuid "c3c6f41c-6a5b-455a-b3a1-559356f391ea"))
+	(fp_rect (start -1.96 -2.25) (end 7.04 2.25) (stroke (width 0.05) (type solid)) (fill no) (layer "F.CrtYd") (uuid "35654bea-0303-4596-88a2-6a89ad67b4c0"))
+	(fp_text user "${REFERENCE}" (at 2.54 0 0) (layer "F.Fab") (uuid "508ab599-e758-42b5-973d-f30ea6e23478") (effects (font (size 1 1) (thickness 0.15))))
+	(pad "1" thru_hole circle (at 0 0) (size 1.8 1.8) (drill 1) (layers "*.Cu" "*.Mask") (remove_unused_layers no) (uuid "a7c759df-b587-44c5-a6a0-3c69df12f097"))
+	(pad "2" thru_hole circle (at 5.08 0) (size 1.8 1.8) (drill 1) (layers "*.Cu" "*.Mask") (remove_unused_layers no) (uuid "dafc4851-1346-4b29-9333-fc0b42488535"))
+	(embedded_fonts no)
+	(model "${KIPRJMOD}/3dmodels/easyeda2kicad.3dshapes/FUSE-TH_L8.5-W4.0-H8.5-P5.08.step"
+		(offset
+			(xyz 2.54 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)

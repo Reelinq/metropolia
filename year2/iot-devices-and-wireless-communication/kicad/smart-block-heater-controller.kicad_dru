@@ -1,0 +1,82 @@
+(version 1)
+# Mains spacing + MV/LV isolation rules. Later rules win over earlier ones.
+
+(rule "divider midpoint outer"
+  (layer outer)
+  (condition "(A.NetName == 'Net-(R10-Pad1)') && A.NetName != B.NetName")
+  (constraint clearance (min 1.2mm)))
+
+(rule "divider midpoint inner"
+  (layer inner)
+  (condition "(A.NetName == 'Net-(R10-Pad1)') && A.NetName != B.NetName")
+  (constraint clearance (min 0.6mm)))
+
+(rule "protective earth outer"
+  (layer outer)
+  (condition "(A.NetName == 'Net-(J1-Protective_Earth)') && A.NetName != B.NetName")
+  (constraint clearance (min 2.4mm)))
+
+(rule "protective earth inner"
+  (layer inner)
+  (condition "(A.NetName == 'Net-(J1-Protective_Earth)') && A.NetName != B.NetName")
+  (constraint clearance (min 1.0mm)))
+
+(rule "heater sense lines outer"
+  (layer outer)
+  (condition "(A.NetName == '/HTR_A') && A.NetName != B.NetName")
+  (constraint clearance (min 2.4mm)))
+
+(rule "heater sense lines inner"
+  (layer inner)
+  (condition "(A.NetName == '/HTR_A') && A.NetName != B.NetName")
+  (constraint clearance (min 1.0mm)))
+
+(rule "sense resistor midpoints outer"
+  (layer outer)
+  (condition "(A.NetName == 'Net-(R18-Pad2)' || A.NetName == 'Net-(R19-Pad2)' || A.NetName == 'Net-(R22-Pad2)' || A.NetName == 'Net-(R23-Pad2)') && A.NetName != B.NetName")
+  (constraint clearance (min 1.2mm)))
+
+(rule "sense resistor midpoints inner"
+  (layer inner)
+  (condition "(A.NetName == 'Net-(R18-Pad2)' || A.NetName == 'Net-(R19-Pad2)' || A.NetName == 'Net-(R22-Pad2)' || A.NetName == 'Net-(R23-Pad2)') && A.NetName != B.NetName")
+  (constraint clearance (min 0.6mm)))
+
+# Mains neutral is no longer tied to GND_M: K1 separates them when the heater is off.
+(rule "mains neutral outer"
+  (layer outer)
+  (condition "(A.NetName == 'Net-(J1-Neutral)') && A.NetName != B.NetName")
+  (constraint clearance (min 2.4mm)))
+
+(rule "mains neutral inner"
+  (layer inner)
+  (condition "(A.NetName == 'Net-(J1-Neutral)') && A.NetName != B.NetName")
+  (constraint clearance (min 1.0mm)))
+
+(rule "live outer"
+  (layer outer)
+  (condition "(A.NetName == 'Net-(J1-Live)' || A.NetName == '/LIVE_FUSED' || A.NetName == '/PSU_FUSED' || A.NetName == '/PSU_L' || A.NetName == '/OUT_L') && A.NetName != B.NetName")
+  (constraint clearance (min 2.4mm)))
+
+(rule "live inner"
+  (layer inner)
+  (condition "(A.NetName == 'Net-(J1-Live)' || A.NetName == '/LIVE_FUSED' || A.NetName == '/PSU_FUSED' || A.NetName == '/PSU_L' || A.NetName == '/OUT_L') && A.NetName != B.NetName")
+  (constraint clearance (min 1.0mm)))
+
+(rule "live to divider midpoint (R10 own pads)"
+  (layer outer)
+  (condition "(A.NetName == 'Net-(J1-Live)' || A.NetName == '/LIVE_FUSED' || A.NetName == '/PSU_FUSED' || A.NetName == '/PSU_L' || A.NetName == '/OUT_L') && B.NetName == 'Net-(R10-Pad1)'")
+  (constraint clearance (min 1.2mm)))
+
+(rule "live tap to its first divider midpoint (R22 own pads)"
+  (layer outer)
+  (condition "A.NetName == '/OUT_L' && B.NetName == 'Net-(R22-Pad2)'")
+  (constraint clearance (min 1.2mm)))
+
+(rule "MV to LV isolation 7 mm"
+  (condition "(A.NetName == '+5V' || A.NetName == '3V3' || A.NetName == 'GND' || A.NetName == 'Net-(D1-A)' || A.NetName == 'Net-(LED1-A)' || A.NetName == 'Net-(LED2-A)' || A.NetName == 'Net-(Q1-G)' || A.NetName == 'Net-(U1-*' || A.NetName == '/SPI_*' || A.NetName == '/TEMP_DQ' || A.NetName == 'Net-(U5-EN)' || A.NetName == 'unconnected-(U1-*' || A.NetName == 'unconnected-(U7-*') && !(B.NetName == '+5V' || B.NetName == '3V3' || B.NetName == 'GND' || B.NetName == 'Net-(D1-A)' || B.NetName == 'Net-(LED1-A)' || B.NetName == 'Net-(LED2-A)' || B.NetName == 'Net-(Q1-G)' || B.NetName == 'Net-(U1-*' || B.NetName == '/SPI_*' || B.NetName == '/TEMP_DQ' || B.NetName == 'Net-(U5-EN)' || B.NetName == 'unconnected-(U1-*' || B.NetName == 'unconnected-(U7-*') && B.NetName != ''")
+  (constraint clearance (min 7.0mm)))
+
+# U1 solders to both sides of its slot, so its pads must sit close to the cut-out (0.2 mm).
+(rule "U1 pads beside its slot"
+  (condition "A.Type == 'Pad' && A.memberOfFootprint('U1')")
+  (constraint edge_clearance (min 0.19mm)))
