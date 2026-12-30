@@ -1,0 +1,30 @@
+# Metropolia University of Applied Sciences
+
+My coursework and projects from Metropolia.
+
+## Year 1
+
+| Folder | What it is |
+|---|---|
+| [`python-flight-game`](year1/python-flight-game) | Flight game in Python and MySQL, group project |
+| [`javascript-exercises`](year1/javascript-exercises) | JavaScript exercises, modules 1–4 |
+| [`c-programming-in-iot-devices`](year1/c-programming-in-iot-devices) | C exercises 1–21 and a transcript printer |
+| [`embedded-systems-programming`](year1/embedded-systems-programming) | Raspberry Pi Pico labs and the [pill dispenser](year1/embedded-systems-programming/02-pill-dispenser), a group project |
+
+## Year 2
+
+| Folder | What it is |
+|---|---|
+| [`object-oriented-programming-in-iot-devices`](year2/object-oriented-programming-in-iot-devices) | C++ labs and the [garage door opener](year2/object-oriented-programming-in-iot-devices/02-garage-door-opener), a group project. The teacher told us to skip lab 10. |
+| [`sensor-physics`](year2/sensor-physics) | Reading sensors and showing the values on an OLED display |
+| [`iot-connecting-things`](year2/iot-connecting-things) | Temperature monitor built up over six labs, from a web page to Pico W firmware with MQTT |
+
+## Cloning
+
+The IoT labs use a library that is linked as a submodule. To download everything, clone with:
+
+```bash
+git clone --recurse-submodules https://github.com/Reelinq/metropolia.git
+```
+
+This repository combines several older ones. Commit dates and authors were kept. Passwords and keys were replaced with placeholders throughout the history.
