@@ -1,37 +1,32 @@
-# Pico ADC + OLED exercises
+# Sensor Physics
 
-Four Raspberry Pi Pico W (RP2040) programs built with the [Pico SDK](https://github.com/raspberrypi/pico-sdk).
+| Folder | What it is | Work |
+|---|---|---|
+| [`labs/lab1`](labs/lab1) | Identifying components, resistors and voltage dividers | Team |
+| [`labs/lab2`](labs/lab2) | Reading a voltage with the Pico and showing it on an OLED display | Team |
+| [`labs/lab3`](labs/lab3) | Measuring temperature with a thermistor | Team |
+| [`nfc-poster`](nfc-poster) | Poster about NFC and the report behind it | Team |
+| [`system-design`](system-design) | Designing and simulating an NTC temperature measurement circuit in LTspice | Solo |
 
-1. `exercise1`: read the ADC, print the raw value over USB serial
-2. `exercise2`: show the raw value and voltage on the OLED
-3. `exercise3`: show value, voltage and max deviation from 1.65 V on the OLED
-4. `exercise4`: show temperature from an analog sensor on the OLED
+The team was Boris Savushkin, Roni Mathaldi and Arttu Räikkönen.
 
-## Build
+## Lab programs
 
-Requires the Pico SDK 2.x, CMake ≥ 3.12, `arm-none-eabi-gcc` and Python 3.
+- `lab2-1`: read the ADC, print the raw value over USB serial
+- `lab2-2`: show the raw value and voltage on the OLED
+- `lab2-4`: show value, voltage and max deviation from 1.65 V on the OLED
+- `lab3`: show temperature from an analog sensor on the OLED
 
-Configure once (from the repository root):
+They run on a Raspberry Pi Pico W and need the [Pico SDK](https://github.com/raspberrypi/pico-sdk) 2.x, CMake ≥ 3.12, `arm-none-eabi-gcc` and Python 3. To build them, run this in the `labs` folder:
 
 ```bash
 mkdir build && cd build
 cmake -DPICO_SDK_PATH=/path/to/pico-sdk ..
-```
-
-**All exercises together:**
-
-```bash
 cmake --build . -j
 ```
 
-**One specific exercise** (replace `exercise3` with the one you need):
-
-```bash
-cmake --build . --target exercise3
-```
-
-Firmware images are written to `build/exerciseN/exerciseN.uf2`.
+To build only one, add for example `--target lab3`. The firmware ends up in `build/lab2/` and `build/lab3/` as `.uf2` files.
 
 ## Credits
 
-`oled_drivers/` is the MIT-licensed SSD1306 driver by David Schramm.
+`labs/oled_drivers/` is the MIT-licensed SSD1306 driver by David Schramm. The LM358 model in `system-design/ltspice` is by National Semiconductor.
