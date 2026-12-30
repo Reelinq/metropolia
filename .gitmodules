@@ -1,0 +1,9 @@
+[submodule "year2/iot-connecting-things/lab4/libs/pico-libs"]
+	path = year2/iot-connecting-things/lab4/libs/pico-libs
+	url = https://gitlab.metropolia.fi/josephh/pico-libs.git
+[submodule "year2/iot-connecting-things/lab5/libs/pico-libs"]
+	path = year2/iot-connecting-things/lab5/libs/pico-libs
+	url = https://gitlab.metropolia.fi/josephh/pico-libs.git
+[submodule "year2/iot-connecting-things/lab6/firmware/libs/pico-libs"]
+	path = year2/iot-connecting-things/lab6/firmware/libs/pico-libs
+	url = https://gitlab.metropolia.fi/josephh/pico-libs.git
