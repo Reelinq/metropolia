@@ -7,6 +7,7 @@ My coursework and projects from Metropolia.
 | Folder | What it is |
 |---|---|
 | [`python-flight-game`](year1/python-flight-game) | Flight game in Python and MySQL, group project |
+| [`html-css-website`](year1/html-css-website) | Three-page website in HTML and CSS, with a validation and accessibility report |
 | [`javascript-exercises`](year1/javascript-exercises) | JavaScript exercises, modules 1–4 |
 | [`c-programming-in-iot-devices`](year1/c-programming-in-iot-devices) | C exercises 1–21 and a transcript printer |
 | [`embedded-systems-programming`](year1/embedded-systems-programming) | Raspberry Pi Pico labs and the [pill dispenser](year1/embedded-systems-programming/02-pill-dispenser), a group project |
@@ -29,4 +30,4 @@ The IoT labs use a library that is linked as a submodule. To download everything
 git clone --recurse-submodules https://github.com/Reelinq/metropolia.git
 ```
 
-This repository combines several older ones. Commit dates and authors were kept. Modern Computer Architecture, IoT Devices and Wireless Communication, and the Sensor Physics reports were added afterwards, with commits dated to around when the work was handed in. Passwords and keys were replaced with placeholders throughout the history.
+This repository combines several older ones. Commit dates and authors were kept. The HTML and CSS website, Modern Computer Architecture, IoT Devices and Wireless Communication, and the Sensor Physics reports were added afterwards, with commits dated to around when the work was handed in. Passwords and keys were replaced with placeholders throughout the history.
